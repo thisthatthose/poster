@@ -60,13 +60,15 @@ header{background:linear-gradient(#222a36,#141920);color:#fff;position:sticky;to
 h1{font-size:15px;font-weight:500;letter-spacing:-0.02em;margin-right:auto;display:flex;align-items:center;gap:9px}
 h1:before{content:"";width:18px;height:12px;border-radius:3px;background:linear-gradient(90deg,#4f6bff 0 33%,#10b981 33% 66%,#ec4899 66%);box-shadow:0 0 0 2px #2a3340}
 .out{display:flex;align-items:center;gap:6px;height:38px;background:#0d1319;border:1px solid #2a3340;border-radius:10px;padding:0 5px 0 11px;font-size:12px;color:#b4bfcd;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.out-lbl{white-space:nowrap}
+.out-sel-group{display:flex;align-items:center;gap:5px}
 .out select{background:linear-gradient(#26303c,#1a222c);color:#fff;border:1px solid #3a4658;border-radius:7px;padding:0 6px;height:28px;font-size:12px;font-weight:400;cursor:pointer}
 #out-size{font-family:var(--f-num);color:var(--lcd);font-weight:400;min-width:82px;height:28px;display:inline-flex;align-items:center;justify-content:center;background:var(--lcd-bg);border-radius:6px;box-shadow:inset 0 1px 3px #000;text-shadow:0 0 6px rgba(109,245,207,.4);font-size:11.5px;padding:0 8px}
 
 main{max-width:1180px;margin:0 auto;padding:14px 14px 40px;display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:14px;align-items:start}
 .card{background:linear-gradient(var(--pan),var(--pan2));border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--card-sh),0 8px 20px var(--amb)}
 
-/* 디스플레이창 고정(디스플레이 + 툴바 + 노브컨트롤박스까지 포함) */
+/* 디스플레이창 고정(모니터 + 툴바 + 노브컨트롤박스까지 포함) */
 .stage{padding:10px 10px 12px;display:flex;flex-direction:column;gap:9px;position:sticky;top:64px;z-index:15}
 
 .mon{
@@ -96,7 +98,7 @@ canvas:active{cursor:grabbing}
 
 .toolbar-wrap{position:relative}
 .toolbar{
-  display:grid;grid-template-columns:repeat(5,1fr) 36px;gap:5px;padding:6px;
+  display:grid;grid-template-columns:repeat(4,1fr) 36px;gap:5px;padding:6px;
   border-radius:11px;background:linear-gradient(var(--plate2),var(--plate1));border:1px solid var(--line);
   align-items:stretch;
 }
@@ -114,7 +116,7 @@ canvas:active{cursor:grabbing}
 .tb-btn.dan{color:var(--dan);border-color:var(--danb)}
 .tb-btn.save{background:linear-gradient(#5eead4,#22c3ae);color:#05231e;border-color:#109a87;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 #0e7e6f;font-weight:500}
 
-/* 배경색 옆 레이어 업/다운 버튼 */
+/* 레이어 업/다운 버튼 */
 .layer-inline{display:flex;flex-direction:column;gap:2px;height:44px}
 .btn-l{
   width:36px;height:21px;padding:0;border:1px solid var(--btnb);border-radius:6px;
@@ -123,14 +125,6 @@ canvas:active{cursor:grabbing}
 }
 .btn-l:hover:not(:disabled){background:linear-gradient(var(--keyh1),var(--keyh2))}
 .btn-l:disabled{opacity:.35;cursor:default}
-
-.bg-pop{display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--strip);border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.18);align-items:center;gap:6px;flex-wrap:wrap}
-.bg-pop.open{display:flex}
-.bg-swatch{width:26px;height:26px;border-radius:6px;border:1px solid var(--btnb);cursor:pointer}
-.bg-swatch.trans{background:repeating-conic-gradient(#cbd5e1 0% 25%,#fff 0% 50%) 50% / 10px 10px}
-.bg-swatch.sel{outline:2px solid var(--acc);outline-offset:1px}
-.bg-dot{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:inline-block}
-.bg-dot.trans{background:repeating-conic-gradient(#cbd5e1 0% 25%,#fff 0% 50%) 50% / 8px 8px}
 
 /* 노브컨트롤박스 (고정 영역 내부) */
 .master-ctrl{
@@ -220,10 +214,16 @@ canvas:active{cursor:grabbing}
   padding:6px 9px;font-size:12px;background:var(--field);
 }
 
+/* 세로모드(모바일) 배치: 출력/인디케이터 좌측, 사이즈/비율 우측정렬 + 노브컨트롤박스까지 고정 */
 @media(max-width:760px){
   header{position:static}
-  .out{width:100%}.out #out-size{margin-left:auto}
-  main{grid-template-columns:1fr;padding:0 10px 30px}
+  .bar{padding:8px 10px;gap:6px}
+  .out{width:100%;height:auto;padding:6px 8px;flex-wrap:nowrap;justify-content:space-between;gap:8px}
+  .out-lbl{display:inline-flex;align-items:center;font-size:11.5px;color:#b4bfcd;order:1}
+  #out-size{order:2;margin-right:auto}
+  .out-sel-group{order:3;margin-left:auto}
+  .out select{height:28px;font-size:11.5px;padding:0 5px}
+  main{grid-template-columns:1fr;padding:0 10px 30px;gap:10px}
   .stage{position:sticky;top:0;z-index:20;margin:0 -10px;border-radius:0 0 14px 14px;padding:8px 10px 10px}
   canvas{max-height:34vh}
   .tb-btn{height:42px;font-size:10px}
@@ -237,26 +237,29 @@ canvas:active{cursor:grabbing}
 <body>
 <header><div class="bar">
   <h1>Daijou Poster</h1>
-  <div class="out"><span>출력</span>
-    <select id="out-width" aria-label="출력 너비">
-      <option value="180">180px</option>
-      <option value="720">720px</option>
-      <option value="1080" selected>1080px</option>
-      <option value="1440">1440px</option>
-    </select>
-    <select id="out-ratio" aria-label="포스터 비율">
-      <option value="3:4" selected>3:4 (기본)</option>
-      <option value="6:8">6:8 (리플릿)</option>
-      <option value="9:16">9:16 (스토리)</option>
-      <option value="19.5:9">19.5:9 (갤럭시)</option>
-      <option value="1:1">1:1 (정사각)</option>
-    </select>
+  <div class="out">
+    <span class="out-lbl">출력</span>
     <span id="out-size">1080×1440</span>
+    <div class="out-sel-group">
+      <select id="out-width" aria-label="출력 너비">
+        <option value="180">180px</option>
+        <option value="720">720px</option>
+        <option value="1080" selected>1080px</option>
+        <option value="1440">1440px</option>
+      </select>
+      <select id="out-ratio" aria-label="포스터 비율">
+        <option value="3:4" selected>3:4 (기본)</option>
+        <option value="6:8">6:8 (리플릿)</option>
+        <option value="9:16">9:16 (스토리)</option>
+        <option value="19.5:9">19.5:9 (갤럭시)</option>
+        <option value="1:1">1:1 (정사각)</option>
+      </select>
+    </div>
   </div>
 </div></header>
 
 <main>
-  <!-- 디스플레이창 고정 영역: 모니터 + 툴바(배경색 옆 레이어 업/다운) + 노브컨트롤박스 -->
+  <!-- 디스플레이창 고정 영역: 모니터 + 툴바(배경색 삭제, 레이어 업/다운 포함) + 노브컨트롤박스 -->
   <section class="card stage">
     <div class="mon">
       <div class="cbox" id="cbox"><canvas id="canvas"></canvas></div>
@@ -267,20 +270,8 @@ canvas:active{cursor:grabbing}
         <button class="tb-btn" id="btn-undo" type="button" disabled><span class="ic">↶</span>취소</button>
         <button class="tb-btn" id="btn-redo" type="button" disabled><span class="ic">↷</span>다시</button>
         <button class="tb-btn dan" id="btn-clear" type="button"><span class="ic">⌫</span>초기화</button>
-        <button class="tb-btn" id="btn-bg-toggle" type="button"><span class="bg-dot trans" id="bg-dot"></span>배경색</button>
-        <div class="layer-inline" id="layer-inline"></div>
         <button class="tb-btn save js-save" type="button"><span class="ic">⤓</span>저장</button>
-      </div>
-
-      <div class="bg-pop" id="bg-pop">
-        <button class="bg-swatch trans" data-bg="transparent" title="투명"></button>
-        <button class="bg-swatch" data-bg="#ffffff" style="background:#ffffff" title="화이트"></button>
-        <button class="bg-swatch" data-bg="#111827" style="background:#111827" title="다크"></button>
-        <button class="bg-swatch" data-bg="#f1f5f9" style="background:#f1f5f9" title="라이트그레이"></button>
-        <button class="bg-swatch" data-bg="#0f172a" style="background:#0f172a" title="네이비"></button>
-        <button class="bg-swatch" data-bg="#fef3c7" style="background:#fef3c7" title="크림"></button>
-        <label class="btn-l" style="width:auto;height:26px;padding:0 8px;position:relative;cursor:pointer">직접<input type="color" id="bg-picker" value="#111827" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
-        <code id="bg-hex" style="font-family:var(--f-num);font-size:11px;margin-left:auto">투명</code>
+        <div class="layer-inline" id="layer-inline"></div>
       </div>
     </div>
 
@@ -362,23 +353,13 @@ function updateCanvasSize(){
   $('out-size').textContent = `${W}×${H}`;
 }
 
-function updateBgUI(){
-  const dot = $('bg-dot'), hex = $('bg-hex');
-  if (bgColor === 'transparent') {
-    dot.className = 'bg-dot trans'; dot.style.background = ''; hex.textContent = '투명';
-  } else {
-    dot.className = 'bg-dot'; dot.style.background = bgColor; hex.textContent = bgColor.toUpperCase();
-  }
-  document.querySelectorAll('.bg-swatch').forEach(s => s.classList.toggle('sel', s.dataset.bg === bgColor));
-}
-
 function snap(){ return JSON.stringify({ bgColor, selId, activeByType, layers: layers.map(l => ({ ...l })) }); }
 function pushUndo(){ undoS.push(snap()); if(undoS.length>50)undoS.shift(); redoS.length=0; updateHistBtns(); }
 function updateHistBtns(){ $('btn-undo').disabled = !undoS.length; $('btn-redo').disabled = !redoS.length; }
 function applySnap(s){
   const d = JSON.parse(s);
-  bgColor = d.bgColor; selId = d.selId; activeByType = d.activeByType || { image:null, shape:null, text:null }; layers = d.layers;
-  updateBgUI(); renderAll();
+  bgColor = d.bgColor || 'transparent'; selId = d.selId; activeByType = d.activeByType || { image:null, shape:null, text:null }; layers = d.layers;
+  renderAll();
 }
 $('btn-undo').onclick = () => { if(!undoS.length)return; redoS.push(snap()); applySnap(undoS.pop()); updateHistBtns(); scheduleSave(); };
 $('btn-redo').onclick = () => { if(!redoS.length)return; undoS.push(snap()); applySnap(redoS.pop()); updateHistBtns(); scheduleSave(); };
@@ -533,10 +514,10 @@ function draw(){
   });
 }
 
-function createKnob({ label, enabled, getVal, getText, getNorm, onDrag, onClick }){
+function createKnob({ label, enabled, getVal, getText, getNorm, onDrag, onClick, onReset }){
   const el = document.createElement('div');
   el.className = 'knob' + (enabled ? '' : ' disabled');
-  el.title = enabled ? `${label} (클릭: 단계 변경 / 위아래 드래그: 미세 조절)` : `${label} (현재 레이어에서 미사용)`;
+  el.title = enabled ? `${label} (클릭: 단계 변경 / 위아래 드래그: 미세 조절 / 0.6초 길게 누름: 초기화)` : `${label} (현재 레이어에서 미사용)`;
   el.innerHTML = `<span class="knob-lbl">${label}</span><div class="knob-face"><div class="knob-cap"><i></i></div></div><span class="knob-val"></span>`;
   const cap = el.querySelector('.knob-cap'), valEl = el.querySelector('.knob-val');
   const sync = () => {
@@ -547,25 +528,44 @@ function createKnob({ label, enabled, getVal, getText, getNorm, onDrag, onClick 
   sync();
   if (!enabled) return el;
   let st = null;
+  let holdTimer = null;
+  const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+
   el.addEventListener('pointerdown', (e) => {
     el.setPointerCapture(e.pointerId);
-    st = { y: e.clientY, startVal: getVal(), moved: false };
+    st = { y: e.clientY, startVal: getVal(), moved: false, resetDone: false };
+    if (onReset) {
+      holdTimer = setTimeout(() => {
+        if (st && !st.moved) {
+          st.resetDone = true;
+          pushUndo();
+          onReset();
+          sync();
+          draw();
+          scheduleSave();
+        }
+      }, 600);
+    }
   });
   el.addEventListener('pointermove', (e) => {
-    if (!st || !onDrag) return;
+    if (!st || !onDrag || st.resetDone) return;
     const dy = st.y - e.clientY;
     if (Math.abs(dy) > 4) {
+      clearHold();
       if (!st.moved) { st.moved = true; pushUndo(); }
       onDrag(dy, st.startVal);
       sync(); draw();
     }
   });
-  el.addEventListener('pointerup', () => {
+  const endPress = () => {
+    clearHold();
     if (!st) return;
-    const moved = st.moved; st = null;
-    if (!moved && onClick) { pushUndo(); onClick(); sync(); draw(); }
+    const moved = st.moved, resetDone = st.resetDone; st = null;
+    if (!moved && !resetDone && onClick) { pushUndo(); onClick(); sync(); draw(); }
     scheduleSave();
-  });
+  };
+  el.addEventListener('pointerup', endPress);
+  el.addEventListener('pointercancel', endPress);
   return el;
 }
 
@@ -583,7 +583,7 @@ function getActiveLayer(){
   return layers[layers.length - 1] || null;
 }
 
-/* 배경색 옆 레이어 업/다운 버튼 */
+/* 레이어 업/다운 버튼 */
 function renderLayerInline(){
   const wrap = $('layer-inline');
   const l = getActiveLayer();
@@ -595,7 +595,7 @@ function renderLayerInline(){
   $('btn-layer-dn').onclick = () => { if(l && idx>0){ pushUndo(); [layers[idx],layers[idx-1]]=[layers[idx-1],layers[idx]]; renderAll(); scheduleSave(); } };
 }
 
-/* 노브컨트롤박스: 사진 / 도형 / 문구 기능순 배치 */
+/* 노브컨트롤박스: 활성화 노브 좌측, 비활성화 노브 우측 배열 + 0.6초 길게 눌러 초기화 */
 function renderMasterCtrl(){
   const bar = $('master-ctrl');
   bar.innerHTML = '';
@@ -611,118 +611,132 @@ function renderMasterCtrl(){
   const getBrd = () => isImg ? (l.borderW||0) : (l.strokeW||0);
   const setBrd = (v) => { if(isImg) l.borderW=v; else l.strokeW=v; };
 
-  /* [사진 기능순] 크기, FIT, 테두, 회전, 반전, 투명 */
-  bar.appendChild(createKnob({
-    label:'크기', enabled: !!l,
-    getVal: ()=> l ? (isShp ? (l.thick||12) : l.scale) : 1,
-    getNorm: ()=> {
-      if(!l) return 0;
-      if(isImg) return Math.log(clamp(l.scale,0.1,4)/0.1)/Math.log(4/0.1);
-      if(isTxt) return Math.log(clamp(l.scale,0.3,3)/0.3)/Math.log(3/0.3);
-      return ((l.thick||12)-2)/94;
+  const specs = [
+    {
+      label:'크기', enabled: !!l,
+      getVal: ()=> l ? (isShp ? (l.thick||12) : l.scale) : 1,
+      getNorm: ()=> {
+        if(!l) return 0;
+        if(isImg) return Math.log(clamp(l.scale,0.1,4)/0.1)/Math.log(4/0.1);
+        if(isTxt) return Math.log(clamp(l.scale,0.3,3)/0.3)/Math.log(3/0.3);
+        return ((l.thick||12)-2)/94;
+      },
+      getText: ()=> {
+        if(!l) return '-';
+        if(isShp) return `${l.thick||12}px`;
+        return `${Math.round(l.scale*100)}%`;
+      },
+      onDrag:(dy,s0)=>{
+        if(isImg) l.scale = clamp(s0*Math.pow(1.012,dy),0.1,4);
+        else if(isTxt) l.scale = clamp(s0*Math.pow(1.012,dy),0.3,3);
+        else l.thick = Math.round(clamp(s0+dy*0.5,2,96));
+      },
+      onClick:()=>{
+        if(isImg) l.scale = clamp(l.scale >= 1.5 ? 0.5 : l.scale + 0.25, 0.1, 4);
+        else if(isTxt) l.scale = l.scale >= 1.8 ? 0.8 : +(l.scale + 0.25).toFixed(2);
+        else { const ci=THICK_STEPS.findIndex(v=>v>=(l.thick||12)); l.thick=THICK_STEPS[(ci+1)%THICK_STEPS.length]; }
+      },
+      onReset:()=>{
+        if(isImg) l.scale = Math.min(W/l.natW, H/l.natH) * 0.85;
+        else if(isTxt) l.scale = 1;
+        else l.thick = 12;
+      }
     },
-    getText: ()=> {
-      if(!l) return '-';
-      if(isShp) return `${l.thick||12}px`;
-      return `${Math.round(l.scale*100)}%`;
+    {
+      label:'FIT', enabled: isImg,
+      getVal: ()=> l?.fitMode||0,
+      getNorm: ()=> (l?.fitMode||0)/2,
+      getText: ()=> FIT_NAMES[l?.fitMode||0],
+      onClick: ()=>{
+        l.fitMode = ((l.fitMode||0)+1)%3; l.x=W/2; l.y=H/2;
+        if(l.fitMode===0) l.scale=Math.min(W/l.natW,H/l.natH)*0.85;
+        else if(l.fitMode===1) l.scale=Math.max(W/l.natW,H/l.natH);
+        else l.scale=Math.min(W/l.natW,H/l.natH)*0.5;
+      },
+      onReset: ()=>{
+        l.fitMode = 0; l.x=W/2; l.y=H/2;
+        l.scale=Math.min(W/l.natW,H/l.natH)*0.85;
+      }
     },
-    onDrag:(dy,s0)=>{
-      if(isImg) l.scale = clamp(s0*Math.pow(1.012,dy),0.1,4);
-      else if(isTxt) l.scale = clamp(s0*Math.pow(1.012,dy),0.3,3);
-      else l.thick = Math.round(clamp(s0+dy*0.5,2,96));
+    {
+      label:'테두', enabled: isImg || isTxt,
+      getVal: ()=> getBrd(),
+      getNorm: ()=> getBrd()/26,
+      getText: ()=> `${getBrd()}px`,
+      onDrag: (dy,s0)=> setBrd(Math.round(clamp(s0+dy*0.2,0,26))),
+      onClick: ()=> { const ci=STROKE_STEPS.findIndex(v=>v>=getBrd()); setBrd(STROKE_STEPS[(ci+1)%STROKE_STEPS.length]); },
+      onReset: ()=> setBrd(0)
     },
-    onClick:()=>{
-      if(isImg) l.scale = clamp(l.scale >= 1.5 ? 0.5 : l.scale + 0.25, 0.1, 4);
-      else if(isTxt) l.scale = l.scale >= 1.8 ? 0.8 : +(l.scale + 0.25).toFixed(2);
-      else { const ci=THICK_STEPS.findIndex(v=>v>=(l.thick||12)); l.thick=THICK_STEPS[(ci+1)%THICK_STEPS.length]; }
+    {
+      label:'회전', enabled: !!l,
+      getVal: ()=> l?.rot||0,
+      getNorm: ()=> ((l?.rot||0)+180)/360,
+      getText: ()=> `${l?.rot||0}°`,
+      onDrag: (dy,s0)=> { l.rot=Math.round(clamp(s0+dy*1.2,-180,180)); },
+      onClick: ()=> { const ci=ROT_STEPS.indexOf(l.rot||0); l.rot=ROT_STEPS[(ci+1)%ROT_STEPS.length]; },
+      onReset: ()=> { l.rot = 0; }
+    },
+    {
+      label:'반전', enabled: !!l,
+      getVal: ()=> l?.flipX?1:0,
+      getNorm: ()=> l?.flipX?1:0,
+      getText: ()=> l?.flipX?'좌우':'정방향',
+      onClick: ()=> { l.flipX=!l.flipX; },
+      onReset: ()=> { l.flipX = false; }
+    },
+    {
+      label:'투명', enabled: !!l,
+      getVal: ()=> l?.opacity??1,
+      getNorm: ()=> ((l?.opacity??1)-0.1)/0.9,
+      getText: ()=> `${Math.round((l?.opacity??1)*100)}%`,
+      onDrag: (dy,s0)=> { l.opacity=clamp(s0+dy*0.008,0.1,1); },
+      onClick: ()=> { const ci=OP_STEPS.findIndex(v=>Math.abs(v-(l.opacity??1))<0.06); l.opacity=OP_STEPS[(ci+1)%OP_STEPS.length]; },
+      onReset: ()=> { l.opacity = 1; }
+    },
+    {
+      label:'모양', enabled: isShp,
+      getVal: ()=> SHAPES.findIndex(s=>s.id===l?.shape),
+      getNorm: ()=> Math.max(0,SHAPES.findIndex(s=>s.id===l?.shape))/(SHAPES.length-1),
+      getText: ()=> (SHAPES.find(s=>s.id===l?.shape)||SHAPES[0]).name,
+      onClick: ()=>{
+        const i=SHAPES.findIndex(s=>s.id===l.shape);
+        l.shape=SHAPES[(i+1)%SHAPES.length].id;
+        if(l.shape==='highlighter'){ l.color='#fff200'; l.opacity=0.55; l.thick=24; }
+      },
+      onReset: ()=>{ l.shape = 'rect'; }
+    },
+    {
+      label:'채움', enabled: isShp,
+      getVal: ()=> l?.fill?1:0,
+      getNorm: ()=> l?.fill?1:0,
+      getText: ()=> l?.fill?'ON':'선만',
+      onClick: ()=> { l.fill=!l.fill; },
+      onReset: ()=> { l.fill = false; }
+    },
+    {
+      label:'글꼴', enabled: isTxt,
+      getVal: ()=> FONTS.findIndex(f=>f.id===l?.font),
+      getNorm: ()=> Math.max(0,FONTS.findIndex(f=>f.id===l?.font))/(FONTS.length-1),
+      getText: ()=> (FONTS.find(f=>f.id===l?.font)||FONTS[0]).name,
+      onClick: ()=>{ const i=FONTS.findIndex(f=>f.id===l.font); l.font=FONTS[(i+1)%FONTS.length].id; },
+      onReset: ()=>{ l.font = 'impact'; }
+    },
+    {
+      label:'색상', enabled: isShp || isTxt,
+      getVal: ()=> (isShp || isTxt) ? COLORS.indexOf(getCol()) : 0,
+      getNorm: ()=> (isShp || isTxt) ? Math.max(0,COLORS.indexOf(getCol()))/(COLORS.length-1) : 0,
+      getText: ()=> (isShp || isTxt) ? (COLOR_NAMES[getCol()]||'색상') : '-',
+      onClick: ()=> { const i=COLORS.indexOf(getCol()); setCol(COLORS[(i+1)%COLORS.length]); },
+      onReset: ()=> { setCol(isShp ? '#14b8a6' : '#ffffff'); }
     }
-  }));
+  ];
 
-  bar.appendChild(createKnob({
-    label:'FIT', enabled: isImg,
-    getVal: ()=> l?.fitMode||0,
-    getNorm: ()=> (l?.fitMode||0)/2,
-    getText: ()=> FIT_NAMES[l?.fitMode||0],
-    onClick: ()=>{
-      l.fitMode = ((l.fitMode||0)+1)%3; l.x=W/2; l.y=H/2;
-      if(l.fitMode===0) l.scale=Math.min(W/l.natW,H/l.natH)*0.85;
-      else if(l.fitMode===1) l.scale=Math.max(W/l.natW,H/l.natH);
-      else l.scale=Math.min(W/l.natW,H/l.natH)*0.5;
-    }
-  }));
-
-  bar.appendChild(createKnob({
-    label:'테두', enabled: isImg || isTxt,
-    getVal: ()=> getBrd(),
-    getNorm: ()=> getBrd()/26,
-    getText: ()=> `${getBrd()}px`,
-    onDrag: (dy,s0)=> setBrd(Math.round(clamp(s0+dy*0.2,0,26))),
-    onClick: ()=> { const ci=STROKE_STEPS.findIndex(v=>v>=getBrd()); setBrd(STROKE_STEPS[(ci+1)%STROKE_STEPS.length]); }
-  }));
-
-  bar.appendChild(createKnob({
-    label:'회전', enabled: !!l,
-    getVal: ()=> l?.rot||0,
-    getNorm: ()=> ((l?.rot||0)+180)/360,
-    getText: ()=> `${l?.rot||0}°`,
-    onDrag: (dy,s0)=> { l.rot=Math.round(clamp(s0+dy*1.2,-180,180)); },
-    onClick: ()=> { const ci=ROT_STEPS.indexOf(l.rot||0); l.rot=ROT_STEPS[(ci+1)%ROT_STEPS.length]; }
-  }));
-
-  bar.appendChild(createKnob({
-    label:'반전', enabled: !!l,
-    getVal: ()=> l?.flipX?1:0,
-    getNorm: ()=> l?.flipX?1:0,
-    getText: ()=> l?.flipX?'좌우':'정방향',
-    onClick: ()=> { l.flipX=!l.flipX; }
-  }));
-
-  bar.appendChild(createKnob({
-    label:'투명', enabled: !!l,
-    getVal: ()=> l?.opacity??1,
-    getNorm: ()=> ((l?.opacity??1)-0.1)/0.9,
-    getText: ()=> `${Math.round((l?.opacity??1)*100)}%`,
-    onDrag: (dy,s0)=> { l.opacity=clamp(s0+dy*0.008,0.1,1); },
-    onClick: ()=> { const ci=OP_STEPS.findIndex(v=>Math.abs(v-(l.opacity??1))<0.06); l.opacity=OP_STEPS[(ci+1)%OP_STEPS.length]; }
-  }));
-
-  /* [도형 기능순] 모양, 채움 */
-  bar.appendChild(createKnob({
-    label:'모양', enabled: isShp,
-    getVal: ()=> SHAPES.findIndex(s=>s.id===l?.shape),
-    getNorm: ()=> Math.max(0,SHAPES.findIndex(s=>s.id===l?.shape))/(SHAPES.length-1),
-    getText: ()=> (SHAPES.find(s=>s.id===l?.shape)||SHAPES[0]).name,
-    onClick: ()=>{
-      const i=SHAPES.findIndex(s=>s.id===l.shape);
-      l.shape=SHAPES[(i+1)%SHAPES.length].id;
-      if(l.shape==='highlighter'){ l.color='#fff200'; l.opacity=0.55; l.thick=24; }
-    }
-  }));
-
-  bar.appendChild(createKnob({
-    label:'채움', enabled: isShp,
-    getVal: ()=> l?.fill?1:0,
-    getNorm: ()=> l?.fill?1:0,
-    getText: ()=> l?.fill?'ON':'선만',
-    onClick: ()=> { l.fill=!l.fill; }
-  }));
-
-  /* [문구 기능순] 글꼴, 색상 */
-  bar.appendChild(createKnob({
-    label:'글꼴', enabled: isTxt,
-    getVal: ()=> FONTS.findIndex(f=>f.id===l?.font),
-    getNorm: ()=> Math.max(0,FONTS.findIndex(f=>f.id===l?.font))/(FONTS.length-1),
-    getText: ()=> (FONTS.find(f=>f.id===l?.font)||FONTS[0]).name,
-    onClick: ()=>{ const i=FONTS.findIndex(f=>f.id===l.font); l.font=FONTS[(i+1)%FONTS.length].id; }
-  }));
-
-  bar.appendChild(createKnob({
-    label:'색상', enabled: !!l,
-    getVal: ()=> l ? COLORS.indexOf(getCol()) : 0,
-    getNorm: ()=> l ? Math.max(0,COLORS.indexOf(getCol()))/(COLORS.length-1) : 0,
-    getText: ()=> l ? (COLOR_NAMES[getCol()]||'색상') : '-',
-    onClick: ()=> { const i=COLORS.indexOf(getCol()); setCol(COLORS[(i+1)%COLORS.length]); }
-  }));
+  // 활성화 노브를 좌측에, 비활성화 노브를 우측에 배열(각 그룹 내 기능순 유지)
+  const ordered = [
+    ...specs.filter(s => s.enabled),
+    ...specs.filter(s => !s.enabled)
+  ];
+  ordered.forEach(s => bar.appendChild(createKnob(s)));
 }
 
 function buildRow(type, slotsId, label){
@@ -799,7 +813,6 @@ function buildRow(type, slotsId, label){
 
 function renderAll(){
   updateCanvasSize();
-  updateBgUI();
   renderLayerInline();
   renderMasterCtrl();
   buildRow('image', 'slots-image', '사진');
@@ -808,10 +821,6 @@ function renderAll(){
   draw();
 }
 
-$('btn-bg-toggle').onclick = () => $('bg-pop').classList.toggle('open');
-document.querySelectorAll('.bg-swatch').forEach(b => b.onclick = () => { pushUndo(); bgColor = b.dataset.bg; updateBgUI(); draw(); scheduleSave(); });
-$('bg-picker').oninput = (e) => { bgColor = e.target.value; updateBgUI(); draw(); };
-$('bg-picker').onchange = () => scheduleSave();
 ['out-width','out-ratio'].forEach(id => $(id).addEventListener('change', () => { renderAll(); scheduleSave(); }));
 $('btn-clear').onclick = () => {
   if (!confirm('모든 레이어를 초기화할까요?')) return;
