@@ -13,6 +13,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=East+Sea+Dokdo&family=Gowun+Batang:wght@400;700&family=Jua&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<!-- PDF.js for PDF attachment rendering -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -129,10 +136,11 @@ canvas:active{cursor:grabbing}
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   border-radius:9px;border:1.5px dashed var(--sec-c);
   background:var(--sec-soft);color:var(--sec-ink);
-  font-size:11.5px;font-weight:800;cursor:pointer;
+  font-size:11px;font-weight:800;cursor:pointer;
   transition:filter .12s;
+  text-align:center;line-height:1.15;
 }
-.add-slot-btn .ic{font-size:18px;line-height:1}
+.add-slot-btn .ic{font-size:17px;line-height:1}
 .add-slot-btn:hover{filter:brightness(1.06)}
 .add-slot-btn:active{transform:translateY(1px)}
 
@@ -272,23 +280,23 @@ canvas:active{cursor:grabbing}
   </section>
 
   <section class="side">
-    <!-- 사진 섹션 -->
+    <!-- 사진/PDF 섹션 -->
     <div class="card sec sec-img" id="sec-image">
-      <div class="sec-head"><span></span><span class="cnt" id="cnt-image">0개</span></div>
+      <div class="sec-head"><span>사진 · PDF</span><span class="cnt" id="cnt-image">0개</span></div>
       <div class="slot-grid" id="slots-image"></div>
       <div class="ctrl-bar" id="ctrl-image"></div>
     </div>
 
-    <!-- 도형 섹션 -->
+    <!-- 도형 섹션 (형광펜 포함) -->
     <div class="card sec sec-shp" id="sec-shape">
-      <div class="sec-head"><span></span><span class="cnt" id="cnt-shape">0개</span></div>
+      <div class="sec-head"><span>도형 · 형광펜</span><span class="cnt" id="cnt-shape">0개</span></div>
       <div class="slot-grid" id="slots-shape"></div>
       <div class="ctrl-bar" id="ctrl-shape"></div>
     </div>
 
     <!-- 문구 섹션 -->
     <div class="card sec sec-txt" id="sec-text">
-      <div class="sec-head"><span></span><span class="cnt" id="cnt-text">0개</span></div>
+      <div class="sec-head"><span>문구</span><span class="cnt" id="cnt-text">0개</span></div>
       <div class="slot-grid" id="slots-text"></div>
       <div class="ctrl-bar" id="ctrl-text"></div>
       <div id="txt-edit-wrap"></div>
@@ -296,9 +304,9 @@ canvas:active{cursor:grabbing}
   </section>
 </main>
 
-<!-- 파일 추가/교체용 숨겨진 인풋 -->
-<input type="file" id="add-img-in" accept="image/*" hidden>
-<input type="file" id="replace-img-in" accept="image/*" hidden>
+<!-- 파일 추가/교체용 숨겨진 인풋 (이미지 + PDF 지원) -->
+<input type="file" id="add-img-in" accept="image/*,application/pdf,.pdf" hidden>
+<input type="file" id="replace-img-in" accept="image/*,application/pdf,.pdf" hidden>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -314,13 +322,14 @@ const FONTS = [
   { id:'retro',  name:'레트',   fam:'"Gowun Batang",serif',    w:700 }
 ];
 const SHAPES = [
-  { id:'rect',   name:'사각' },
-  { id:'circle', name:'원형' },
-  { id:'tri',    name:'삼각' },
-  { id:'frame',  name:'프레임' },
-  { id:'hline',  name:'가로' },
-  { id:'vline',  name:'세로' },
-  { id:'dline',  name:'대각' }
+  { id:'rect',        name:'사각' },
+  { id:'circle',      name:'원형' },
+  { id:'tri',         name:'삼각' },
+  { id:'frame',       name:'프레임' },
+  { id:'hline',       name:'가로' },
+  { id:'vline',       name:'세로' },
+  { id:'dline',       name:'대각' },
+  { id:'highlighter', name:'형광펜' }
 ];
 const COLORS = ['#ffffff','#111111','#00aeef','#ec008c','#fff200','#14b8a6','#ef4444','#f59e0b'];
 const COLOR_NAMES = {
@@ -330,7 +339,7 @@ const COLOR_NAMES = {
 const OP_STEPS = [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1];
 const BORDER_STEPS = [0, 4, 8, 12, 18, 26];
 const STROKE_STEPS = [0, 2, 4, 6, 10, 14, 20];
-const THICK_STEPS = [2, 6, 12, 20, 32, 48, 64];
+const THICK_STEPS = [2, 6, 12, 20, 32, 48, 64, 96];
 const ROT_STEPS = [0, 15, 30, 45, 90, 180, -45, -30, -15];
 const FIT_NAMES = ['맞춤','채움','50%'];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -396,19 +405,51 @@ function triggerAdd(type){
   });
 }
 
-function readImgFile(file, cb){
-  const r = new FileReader();
-  r.onload = (e) => {
-    const dataUrl = e.target.result;
-    const img = new Image();
-    img.onload = () => cb(dataUrl, img);
-    img.src = dataUrl;
-  };
-  r.readAsDataURL(file);
+/* 이미지 또는 PDF 첫 페이지 읽기 -> PNG dataURL 변환 */
+function readMediaFile(file, cb){
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if (isPdf) {
+    if (!window.pdfjsLib) {
+      alert('PDF 렌더링 라이브러리(pdf.js)를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.');
+      return;
+    }
+    const r = new FileReader();
+    r.onload = async (e) => {
+      try {
+        const typed = new Uint8Array(e.target.result);
+        const pdf = await pdfjsLib.getDocument({ data: typed }).promise;
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 2.0 });
+        const off = document.createElement('canvas');
+        off.width = viewport.width;
+        off.height = viewport.height;
+        const octx = off.getContext('2d');
+        await page.render({ canvasContext: octx, viewport }).promise;
+        const dataUrl = off.toDataURL('image/png');
+        const img = new Image();
+        img.onload = () => cb(dataUrl, img);
+        img.src = dataUrl;
+      } catch (err) {
+        alert('PDF 파일을 읽는 중 오류가 발생했습니다.');
+        console.error(err);
+      }
+    };
+    r.readAsArrayBuffer(file);
+  } else {
+    const r = new FileReader();
+    r.onload = (e) => {
+      const dataUrl = e.target.result;
+      const img = new Image();
+      img.onload = () => cb(dataUrl, img);
+      img.src = dataUrl;
+    };
+    r.readAsDataURL(file);
+  }
 }
+
 $('add-img-in').onchange = function(){
   const f = this.files && this.files[0]; if(!f) return;
-  readImgFile(f, (dataUrl, img) => {
+  readMediaFile(f, (dataUrl, img) => {
     const id = 'l' + (uid++);
     imgCache.set(id, img);
     addLayer({
@@ -423,7 +464,7 @@ $('replace-img-in').onchange = function(){
   const f = this.files && this.files[0];
   const target = layers.find(x => x.id === replaceTargetId);
   if (!f || !target) { this.value = ''; return; }
-  readImgFile(f, (dataUrl, img) => {
+  readMediaFile(f, (dataUrl, img) => {
     pushUndo();
     imgCache.set(target.id, img);
     target.dataUrl = dataUrl;
@@ -472,6 +513,17 @@ function draw(){
       else if (l.shape === 'hline') { ctx.beginPath(); ctx.moveTo(-sz,0); ctx.lineTo(sz,0); ctx.stroke(); }
       else if (l.shape === 'vline') { ctx.beginPath(); ctx.moveTo(0,-sz); ctx.lineTo(0,sz); ctx.stroke(); }
       else if (l.shape === 'dline') { ctx.beginPath(); ctx.moveTo(-sz*0.8,-sz*0.8); ctx.lineTo(sz*0.8,sz*0.8); ctx.stroke(); }
+      else if (l.shape === 'highlighter') {
+        /* 형광펜 효과: multiply 블렌드 + 반투명 + 사각 팁 */
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = Math.min(l.opacity ?? 0.55, 0.75);
+        ctx.lineCap = 'butt';
+        ctx.lineWidth = Math.max(20, l.thick * 2.2);
+        ctx.beginPath();
+        ctx.moveTo(-sz * 1.15, 0);
+        ctx.lineTo(sz * 1.15, 0);
+        ctx.stroke();
+      }
     } else if (l.type === 'text') {
       const f = FONTS.find(x => x.id === l.font) || FONTS[0];
       const px = l.size * l.scale;
@@ -540,7 +592,9 @@ function buildSection(type, ctrlId, slotsId, cntId, label){
   const addBtn = document.createElement('button');
   addBtn.type = 'button';
   addBtn.className = 'add-slot-btn';
-  addBtn.innerHTML = `<span class="ic">＋</span><span>${label}</span>`;
+  addBtn.innerHTML = type === 'image'
+    ? `<span class="ic">＋</span><span>사진·PDF</span>`
+    : `<span class="ic">＋</span><span>${label}</span>`;
   addBtn.onclick = () => triggerAdd(type);
   slots.appendChild(addBtn);
 
@@ -656,7 +710,15 @@ function buildSection(type, ctrlId, slotsId, cntId, label){
         label:'모양', getVal:()=>SHAPES.findIndex(s=>s.id===l.shape),
         getNorm:()=>Math.max(0,SHAPES.findIndex(s=>s.id===l.shape))/(SHAPES.length-1),
         getText:()=>(SHAPES.find(s=>s.id===l.shape)||SHAPES[0]).name,
-        onClick:()=>{ const i=SHAPES.findIndex(s=>s.id===l.shape); l.shape=SHAPES[(i+1)%SHAPES.length].id; }
+        onClick:()=>{
+          const i=SHAPES.findIndex(s=>s.id===l.shape);
+          l.shape=SHAPES[(i+1)%SHAPES.length].id;
+          if(l.shape==='highlighter'){
+            l.color='#fff200';
+            l.opacity=0.55;
+            l.thick=24;
+          }
+        }
       }));
       ctrl.appendChild(createKnob({
         label:'색상', getVal:()=>COLORS.indexOf(l.color),
@@ -666,9 +728,9 @@ function buildSection(type, ctrlId, slotsId, cntId, label){
       }));
       ctrl.appendChild(createKnob({
         label:'굵기', getVal:()=>l.thick||12,
-        getNorm:()=>((l.thick||12)-2)/62,
+        getNorm:()=>((l.thick||12)-2)/94,
         getText:()=>`${l.thick||12}px`,
-        onDrag:(dy,s0)=>{ l.thick=Math.round(clamp(s0+dy*0.4,2,64)); },
+        onDrag:(dy,s0)=>{ l.thick=Math.round(clamp(s0+dy*0.5,2,96)); },
         onClick:()=>{ const ci=THICK_STEPS.findIndex(v=>v>=(l.thick||12)); l.thick=THICK_STEPS[(ci+1)%THICK_STEPS.length]; }
       }));
       ctrl.appendChild(createKnob({
@@ -745,7 +807,7 @@ function buildSection(type, ctrlId, slotsId, cntId, label){
     dnBtn.onclick = () => { if(idx>0){ pushUndo(); [layers[idx],layers[idx-1]]=[layers[idx-1],layers[idx]]; renderAll(); scheduleSave(); } };
     ctrl.appendChild(la);
   } else {
-    ctrl.innerHTML = `<span style="font-size:11px;color:var(--sub);padding:10px 6px">위의 <b>+ ${label}</b> 버튼으로 추가하세요.</span>`;
+    ctrl.innerHTML = `<span style="font-size:11px;color:var(--sub);padding:10px 6px">위의 <b>+ ${type==='image'?'사진·PDF':label}</b> 버튼으로 추가하세요.</span>`;
   }
 
   /* 문구 입력창 */
@@ -807,6 +869,7 @@ canvas.addEventListener('pointermove', e => {
 });
 canvas.addEventListener('pointerup', () => { if(dragging){ dragging = null; scheduleSave(); } });
 
+/* 저장: PNG 전용 */
 document.querySelectorAll('.js-save').forEach(b => b.onclick = () => {
   draw();
   canvas.toBlob(blob => {
