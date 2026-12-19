@@ -34,6 +34,7 @@ if (window.pdfjsLib) {
   --chk1:#cbd5e1;--chk2:#f8fafc;
   --f-ui:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-num:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --stage-sticky-top:60px;
 }
 @media(prefers-color-scheme:dark){:root{
   --bg:#0e1116;--pan:#161b22;--strip:#1c2128;--line:#2d3440;--ink:#e6edf3;--sub:#919dab;--field:#11151c;
@@ -47,7 +48,7 @@ if (window.pdfjsLib) {
   --chk1:#2a313c;--chk2:#1b2029;
 }}
 body{
-  background:var(--bg);color:var(--ink);min-height:100vh;
+  background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh;
   font:300 12.5px/1.42 var(--f-ui);letter-spacing:-0.012em;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   text-rendering:optimizeLegibility;
@@ -55,33 +56,71 @@ body{
 button,input,select,textarea{font:inherit;color:inherit;font-weight:300}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
-header{background:linear-gradient(#222a36,#141920);color:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid #0a0d11;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.25)}
-.bar{max-width:1180px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-h1{font-size:15px;font-weight:500;letter-spacing:-0.02em;margin-right:auto;display:flex;align-items:center;gap:9px}
+header{
+  background:linear-gradient(#222a36,#141920);color:#fff;
+  position:sticky;top:0;z-index:30;
+  border-bottom:1px solid #0a0d11;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.25);
+}
+.bar{
+  max-width:min(1440px,98vw);margin:0 auto;padding:8px 14px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+h1{font-size:15px;font-weight:500;letter-spacing:-0.02em;margin-right:auto;display:flex;align-items:center;gap:9px;white-space:nowrap}
 h1:before{content:"";width:18px;height:12px;border-radius:3px;background:linear-gradient(90deg,#4f6bff 0 33%,#10b981 33% 66%,#ec4899 66%);box-shadow:0 0 0 2px #2a3340}
-.out{display:flex;align-items:center;gap:6px;height:38px;background:#0d1319;border:1px solid #2a3340;border-radius:10px;padding:0 5px 0 11px;font-size:12px;color:#b4bfcd;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.out{display:flex;align-items:center;gap:6px;height:36px;background:#0d1319;border:1px solid #2a3340;border-radius:10px;padding:0 5px 0 11px;font-size:12px;color:#b4bfcd;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
 .out-lbl{white-space:nowrap}
 .out-sel-group{display:flex;align-items:center;gap:5px}
-.out select{background:linear-gradient(#26303c,#1a222c);color:#fff;border:1px solid #3a4658;border-radius:7px;padding:0 6px;height:28px;font-size:12px;font-weight:400;cursor:pointer}
-#out-size{font-family:var(--f-num);color:var(--lcd);font-weight:400;min-width:82px;height:28px;display:inline-flex;align-items:center;justify-content:center;background:var(--lcd-bg);border-radius:6px;box-shadow:inset 0 1px 3px #000;text-shadow:0 0 6px rgba(109,245,207,.4);font-size:11.5px;padding:0 8px}
+.out select{background:linear-gradient(#26303c,#1a222c);color:#fff;border:1px solid #3a4658;border-radius:7px;padding:0 6px;height:26px;font-size:12px;font-weight:400;cursor:pointer}
+#out-size{font-family:var(--f-num);color:var(--lcd);font-weight:400;min-width:82px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--lcd-bg);border-radius:6px;box-shadow:inset 0 1px 3px #000;text-shadow:0 0 6px rgba(109,245,207,.4);font-size:11.5px;padding:0 8px}
 
-main{max-width:1180px;margin:0 auto;padding:14px 14px 40px;display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:14px;align-items:start}
-.card{background:linear-gradient(var(--pan),var(--pan2));border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--card-sh),0 8px 20px var(--amb)}
+main{
+  max-width:min(1440px,98vw);margin:0 auto;
+  padding:12px 12px calc(30px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px;
+}
 
-/* 디스플레이창 고정(모니터 + 툴바 + 노브컨트롤박스까지 포함) */
-.stage{padding:10px 10px 12px;display:flex;flex-direction:column;gap:9px;position:sticky;top:64px;z-index:15}
+.card{
+  background:linear-gradient(var(--pan),var(--pan2));
+  border:1px solid var(--line);border-radius:14px;
+  box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--card-sh),0 8px 20px var(--amb);
+}
 
+.stage-mon{
+  padding:10px;
+  display:flex;flex-direction:column;
+  min-width:0;min-height:0;overflow:hidden;
+}
 .mon{
+  position:relative;
+  flex:1;min-width:0;min-height:0;overflow:hidden;
   background:radial-gradient(circle at 50% 0%,#262f3d,#0d1117);
-  border-radius:12px;padding:12px;display:flex;justify-content:center;align-items:center;
+  border-radius:11px;
+  padding:clamp(10px,1.5vw,18px);
+  display:flex;justify-content:center;align-items:center;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px #05070a,0 3px 0 #0b0e12;
 }
+.mon.drag-over{
+  outline:2px dashed #5eead4;
+  outline-offset:-6px;
+}
+.mon.drag-over::after{
+  content:"사진·PDF 드롭하여 추가";
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(13,17,23,.72);
+  color:#5eead4;font-size:15px;font-weight:500;
+  pointer-events:none;
+}
 .cbox{
-  position:relative;width:100%;max-height:46vh;display:flex;justify-content:center;align-items:center;
+  position:relative;width:100%;height:100%;
+  min-width:0;min-height:0;overflow:hidden;
+  display:flex;justify-content:center;align-items:center;
   touch-action:none;
 }
 canvas{
-  display:block;max-width:100%;max-height:44vh;width:auto;height:auto;cursor:grab;
+  display:block;max-width:100%;max-height:100%;
+  cursor:grab;
   border-radius:2px;
   background-color:var(--chk2);
   background-image:
@@ -96,53 +135,74 @@ canvas{
 }
 canvas:active{cursor:grabbing}
 
+.side-panel{
+  display:flex;flex-direction:column;gap:10px;min-width:0;
+}
+
+.controls-card{
+  padding:10px;
+  display:flex;flex-direction:column;gap:8px;
+}
+
 .toolbar-wrap{position:relative}
 .toolbar{
-  display:grid;grid-template-columns:repeat(4,1fr) repeat(4,40px);gap:5px;padding:6px;
-  border-radius:11px;background:linear-gradient(var(--plate2),var(--plate1));border:1px solid var(--line);
-  align-items:stretch;
-}
-.tb-btn{
-  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  height:44px;padding:0 3px;border:1px solid var(--btnb);border-radius:8px;
-  background:linear-gradient(var(--key1),var(--key2));color:var(--ink);
-  font-size:10.5px;font-weight:400;cursor:pointer;white-space:nowrap;
-  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
-}
-.tb-btn .ic{font-size:13px;line-height:1;font-weight:300}
-.tb-btn:hover:not(:disabled){background:linear-gradient(var(--keyh1),var(--keyh2))}
-.tb-btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.22)}
-.tb-btn:disabled{opacity:.38;cursor:default}
-.tb-btn.dan{color:var(--dan);border-color:var(--danb)}
-.tb-btn.save{background:linear-gradient(#5eead4,#22c3ae);color:#05231e;border-color:#109a87;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 #0e7e6f;font-weight:500}
-
-/* 레이어 업/다운 버튼 (분리된 정사각형) */
-.layer-inline{display:contents}
-.btn-l{
-  width:40px;height:44px;padding:0;border:1px solid var(--btnb);border-radius:8px;
-  background:linear-gradient(var(--key1),var(--key2));color:var(--ink);
-  font-size:11px;font-weight:400;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
-}
-.btn-l:hover:not(:disabled){background:linear-gradient(var(--keyh1),var(--keyh2))}
-.btn-l:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.22)}
-.btn-l:disabled{opacity:.35;cursor:default}
-.btn-l.del{color:var(--dan);border-color:var(--danb)}
-
-/* 노브컨트롤박스 (고정 영역 내부) */
-.master-ctrl{
-  display:flex;align-items:center;gap:5px;
-  padding:7px;border-radius:10px;
+  display:grid;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  gap:clamp(3px,0.6vw,6px);
+  padding:clamp(4px,0.6vw,6px);
+  border-radius:11px;
   background:linear-gradient(var(--plate2),var(--plate1));
   border:1px solid var(--line);
-  overflow-x:auto;scrollbar-width:thin;
+  align-items:stretch;
+}
+.layer-inline{display:contents}
+
+.tb-btn, .btn-l{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  width:100%;min-width:0;
+  aspect-ratio:1 / 0.96;
+  min-height:36px;
+  max-height:58px;
+  padding:2px 1px;
+  border:1px solid var(--btnb);border-radius:8px;
+  background:linear-gradient(var(--key1),var(--key2));color:var(--ink);
+  font-size:clamp(8px,0.85vw,10.5px);font-weight:400;cursor:pointer;white-space:nowrap;
+  overflow:hidden;
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
+}
+.tb-btn .ic, .btn-l .ic{font-size:clamp(11px,1.1vw,14px);line-height:1;font-weight:300}
+.tb-btn:hover:not(:disabled), .btn-l:hover:not(:disabled){background:linear-gradient(var(--keyh1),var(--keyh2))}
+.tb-btn:active:not(:disabled), .btn-l:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.22)}
+.tb-btn:disabled, .btn-l:disabled{opacity:.36;cursor:default}
+.tb-btn.dan, .btn-l.del{color:var(--dan);border-color:var(--danb)}
+.tb-btn.save{
+  background:linear-gradient(#5eead4,#22c3ae);color:#05231e;
+  border-color:#109a87;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 #0e7e6f;
+  font-weight:500;
+}
+
+.master-ctrl{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:clamp(3px,0.6vw,6px);
+  padding:clamp(4px,0.6vw,6px);
+  border-radius:11px;
+  background:linear-gradient(var(--plate2),var(--plate1));
+  border:1px solid var(--line);
 }
 .knob{
-  width:46px;height:48px;flex:none;
+  width:100%;min-width:0;
+  aspect-ratio:1 / 0.96;
+  min-height:44px;
+  max-height:66px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:2px 1px;
   border-radius:8px;border:1px solid var(--line);
   background:linear-gradient(var(--key1),var(--key2));
   cursor:pointer;user-select:none;touch-action:none;
+  overflow:hidden;
   box-shadow:inset 0 1px 0 var(--hi);
 }
 .knob:hover:not(.disabled){border-color:var(--acc)}
@@ -154,24 +214,21 @@ canvas:active{cursor:grabbing}
 .knob.is-on .knob-lbl,.knob.is-on .knob-val{color:var(--acc);font-weight:500}
 .knob.disabled{opacity:.32;pointer-events:none;filter:grayscale(.65)}
 .knob-face{
-  position:relative;width:23px;height:23px;border-radius:50%;
+  position:relative;width:24px;height:24px;border-radius:50%;
   background:radial-gradient(circle at 35% 28%,var(--kf1) 0,var(--kf2) 55%,var(--kf3) 100%);
   border:1px solid var(--kfb);box-shadow:0 1px 2px rgba(0,0,0,.22);
 }
 .knob-cap{position:absolute;inset:0;border-radius:50%;transition:transform .06s linear}
 .knob-cap i{position:absolute;left:50%;top:2px;width:2px;height:7px;margin-left:-1px;border-radius:1px;background:var(--acc)}
-.knob-lbl{font-size:8.5px;font-weight:400;color:var(--sub);line-height:1}
-.knob-val{font-family:var(--f-num);font-size:8.5px;font-weight:400;color:var(--ink);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42px}
+.knob-lbl{font-size:9px;font-weight:400;color:var(--sub);line-height:1}
+.knob-val{font-family:var(--f-num);font-size:8.5px;font-weight:400;color:var(--ink);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:95%}
 
-/* 우측 슬롯 영역 */
-.side{display:flex;flex-direction:column;gap:10px;min-width:0}
-.console-card{padding:11px;display:flex;flex-direction:column;gap:10px}
-
+.console-card{padding:10px;display:flex;flex-direction:column;gap:10px}
 .row-sec{
   padding:9px 10px;border-radius:10px;
   background:var(--pan);border:1px solid var(--line);
   border-left:4px solid var(--sec-c,var(--line));
-  display:flex;flex-direction:column;gap:7px;
+  display:flex;flex-direction:column;gap:8px;
 }
 .row-img{--sec-c:#4f6bff;--sec-soft:color-mix(in srgb,#4f6bff 14%,var(--pan));--sec-ink:#2f49d1}
 .row-shp{--sec-c:#10b981;--sec-soft:color-mix(in srgb,#10b981 14%,var(--pan));--sec-ink:#087f5b}
@@ -182,9 +239,13 @@ canvas:active{cursor:grabbing}
   .row-txt{--sec-ink:#f9a8d4}
 }
 
-.slot-grid{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.slot-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(70px,1fr));
+  gap:8px;align-items:stretch;
+}
 .add-slot-btn{
-  width:72px;height:66px;flex:none;
+  width:100%;aspect-ratio:1 / 0.92;min-height:60px;max-height:74px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   border-radius:9px;border:1.5px dashed var(--sec-c);
   background:var(--sec-soft);color:var(--sec-ink);
@@ -193,57 +254,97 @@ canvas:active{cursor:grabbing}
 .add-slot-btn .ic{font-size:17px;line-height:1;font-weight:300}
 .add-slot-btn:hover{filter:brightness(1.06)}
 
-.slot{width:72px;display:flex;flex-direction:column;gap:3px}
+.slot{width:100%;display:flex;flex-direction:column;gap:3px}
 .slot-btn{
-  position:relative;height:66px;width:100%;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  position:relative;width:100%;aspect-ratio:1 / 0.92;min-height:60px;max-height:74px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   padding-top:2px;
   border-radius:9px;border:1.5px solid var(--line);
   background:linear-gradient(var(--key1),var(--key2));
   color:var(--ink);font-size:11px;font-weight:400;cursor:pointer;
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
 }
-.slot-btn .led{width:20px;height:5px;border-radius:3px;background:var(--sec-c);box-shadow:0 0 6px var(--sec-c);cursor:pointer;transform:translateY(-7px)}
-.slot-btn span{transform:translateY(4px)}
+.slot-btn .led{width:20px;height:5px;border-radius:3px;background:var(--sec-c);box-shadow:0 0 6px var(--sec-c);cursor:pointer;transform:translateY(-6px)}
+.slot-btn span{transform:translateY(3px)}
 .slot.hidden .slot-btn .led{background:var(--led-off);box-shadow:none}
 .slot.hidden .slot-btn span{opacity:.45;text-decoration:line-through}
 .slot.active .slot-btn{
   border-color:var(--sec-c);background:var(--sec-soft);color:var(--sec-ink);
   box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sec-c) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
 }
-.slot-sub{display:grid;grid-template-columns:1fr 24px;gap:3px}
-.sub-btn{
-  height:21px;border:1px solid var(--btnb);border-radius:5px;
-  background:linear-gradient(var(--key1),var(--key2));color:var(--ink);
-  font-size:10px;font-weight:400;cursor:pointer;display:flex;align-items:center;justify-content:center;
-}
-.sub-btn:hover{background:linear-gradient(var(--keyh1),var(--keyh2))}
-.sub-btn.del{color:var(--dan);border-color:var(--danb)}
 
 .txt-in{
-  width:100%;resize:vertical;min-height:36px;border:1px solid var(--btnb);border-radius:8px;
-  padding:6px 9px;font-size:12px;background:var(--field);
+  width:100%;resize:vertical;min-height:38px;border:1px solid var(--btnb);border-radius:8px;
+  padding:7px 10px;font-size:12px;background:var(--field);
 }
 
-/* 세로모드(모바일) 배치: 출력/인디케이터 좌측, 사이즈/비율 우측정렬 + 노브컨트롤박스까지 고정 */
-@media(max-width:760px){
-  header{position:static}
+/* 가로모드: 디스플레이(6.5) 좌측 / 컨트롤·슬롯(3.5) 우측 */
+@media (orientation: landscape) and (min-width: 720px) {
+  main{
+    display:grid;
+    grid-template-columns:minmax(0,6.5fr) minmax(0,3.5fr);
+    gap:14px;
+    align-items:stretch;
+    min-height:calc(100dvh - var(--stage-sticky-top));
+    padding:12px 14px 16px;
+  }
+  .stage-mon{
+    position:sticky;
+    top:var(--stage-sticky-top);
+    height:calc(100dvh - var(--stage-sticky-top) - 24px);
+    min-height:360px;
+  }
+  .mon{height:100%;min-height:0}
+  .cbox{height:100%;width:100%}
+  canvas{max-width:100%;max-height:100%}
+  .side-panel{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .toolbar{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .master-ctrl{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .knob{max-height:62px}
+}
+
+/* 세로모드 */
+@media (orientation: portrait), (max-width: 719px) {
   .bar{padding:8px 10px;gap:6px}
   .out{width:100%;height:auto;padding:6px 8px;flex-wrap:nowrap;justify-content:space-between;gap:8px}
-  .out-lbl{display:inline-flex;align-items:center;font-size:11.5px;color:#b4bfcd;order:1}
+  .out-lbl{font-size:11.5px;color:#b4bfcd;order:1}
   #out-size{order:2;margin-right:auto}
   .out-sel-group{order:3;margin-left:auto}
-  .out select{height:28px;font-size:11.5px;padding:0 5px}
-  main{grid-template-columns:1fr;padding:0 10px 30px;gap:10px}
-  .stage{position:sticky;top:0;z-index:20;margin:0 -10px;border-radius:0 0 14px 14px;padding:8px 10px 10px}
-  canvas{max-height:34vh}
-  .toolbar{grid-template-columns:repeat(4,1fr) repeat(4,36px);gap:4px}
-  .tb-btn{height:40px;font-size:9.5px}
-  .btn-l{width:36px;height:40px;font-size:10px}
-  .knob{width:44px;height:46px}
-  .add-slot-btn{width:64px;height:66px}
-  .slot{width:64px}
-  .slot-btn{height:66px}
+  .out select{height:26px;font-size:11.5px;padding:0 5px}
+
+  main{
+    padding:8px 10px calc(28px + env(safe-area-inset-bottom));
+    gap:10px;
+  }
+  .stage-mon{padding:8px}
+  .mon{
+    height:min(44dvh, 460px);
+    min-height:210px;
+    padding:10px;
+  }
+  .toolbar{
+    grid-template-columns:repeat(8,minmax(0,1fr));
+    gap:3px;padding:4px;
+  }
+  .tb-btn, .btn-l{
+    aspect-ratio:1 / 1;
+    min-height:34px;
+    max-height:48px;
+    font-size:8.5px;
+  }
+  .master-ctrl{
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:4px;padding:4px;
+  }
+  .knob{
+    aspect-ratio:1 / 1;
+    min-height:44px;
+    max-height:60px;
+  }
+  .slot-grid{
+    grid-template-columns:repeat(auto-fill,minmax(64px,1fr));
+    gap:6px;
+  }
 }
 </style>
 </head>
@@ -272,36 +373,33 @@ canvas:active{cursor:grabbing}
 </div></header>
 
 <main>
-  <!-- 디스플레이창 고정 영역: 모니터 + 툴바(배경색 삭제, 레이어 업/다운 포함) + 노브컨트롤박스 -->
-  <section class="card stage">
+  <section class="card stage-mon">
     <div class="mon">
       <div class="cbox" id="cbox"><canvas id="canvas"></canvas></div>
     </div>
-
-    <div class="toolbar-wrap">
-      <div class="toolbar">
-        <button class="tb-btn" id="btn-undo" type="button" disabled><span class="ic">↶</span>취소</button>
-        <button class="tb-btn" id="btn-redo" type="button" disabled><span class="ic">↷</span>다시</button>
-        <button class="tb-btn dan" id="btn-clear" type="button"><span class="ic">⌫</span>초기화</button>
-        <button class="tb-btn save js-save" type="button"><span class="ic">⤓</span>저장</button>
-        <div class="layer-inline" id="layer-inline"></div>
-      </div>
-    </div>
-
-    <!-- 노브컨트롤박스 (사진 / 도형 / 문구 기능순) -->
-    <div class="master-ctrl" id="master-ctrl"></div>
   </section>
 
-  <section class="side">
+  <section class="side-panel">
+    <div class="card controls-card">
+      <div class="toolbar-wrap">
+        <div class="toolbar">
+          <button class="tb-btn" id="btn-undo" type="button" disabled><span class="ic">↶</span>취소</button>
+          <button class="tb-btn" id="btn-redo" type="button" disabled><span class="ic">↷</span>다시</button>
+          <button class="tb-btn dan" id="btn-clear" type="button"><span class="ic">⌫</span>초기화</button>
+          <button class="tb-btn save js-save" type="button"><span class="ic">⤓</span>저장</button>
+          <div class="layer-inline" id="layer-inline"></div>
+        </div>
+      </div>
+      <div class="master-ctrl" id="master-ctrl"></div>
+    </div>
+
     <div class="card console-card">
       <div class="row-sec row-img" id="row-image">
         <div class="slot-grid" id="slots-image"></div>
       </div>
-
       <div class="row-sec row-shp" id="row-shape">
         <div class="slot-grid" id="slots-shape"></div>
       </div>
-
       <div class="row-sec row-txt" id="row-text">
         <div class="slot-grid" id="slots-text"></div>
         <div id="txt-edit-wrap"></div>
@@ -316,6 +414,18 @@ canvas:active{cursor:grabbing}
 <script>
 const $ = (id) => document.getElementById(id);
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
+
+(function syncHeaderHeight(){
+  const hdr = document.querySelector('header');
+  if (!hdr) return;
+  const apply = () => {
+    const h = Math.ceil(hdr.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--stage-sticky-top', `${h + 10}px`);
+  };
+  apply();
+  if (window.ResizeObserver) new ResizeObserver(apply).observe(hdr);
+  window.addEventListener('resize', apply);
+})();
 
 const FONTS = [
   { id:'sans',   name:'고딕', fam:'"Pretendard",sans-serif', w:700 },
@@ -341,11 +451,9 @@ const FONT_COLORS = {
   sans:'#60a5fa', serif:'#a78bfa', impact:'#f43f5e',
   cute:'#fbbf24', pen:'#34d399', dokdo:'#fb923c', retro:'#a8a29e'
 };
-const OP_STEPS = [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1];
 const STROKE_STEPS = [0, 2, 4, 6, 10, 14, 20, 26];
 const THICK_STEPS = [2, 6, 12, 20, 32, 48, 64, 96];
 const ROT_STEPS = [0, 15, 30, 45, 90, 180, -45, -30, -15];
-const FIT_NAMES = ['맞춤','채움','50%'];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 let W = 1080, H = 1440;
@@ -358,13 +466,35 @@ let uid = 1;
 const undoS = [], redoS = [];
 const imgCache = new Map();
 
+/* 출력 해상도와 무관하게 W:H 비율을 유지하며 디스플레이 박스에 최대 크기로 맞춤 */
+function fitCanvasDisplay(){
+  const box = $('cbox');
+  if (!box || !W || !H) return;
+  const bw = box.clientWidth;
+  const bh = box.clientHeight;
+  if (bw <= 0 || bh <= 0) return;
+  const scale = Math.min(bw / W, bh / H);
+  const dw = Math.max(1, Math.floor(W * scale));
+  const dh = Math.max(1, Math.floor(H * scale));
+  canvas.style.width = `${dw}px`;
+  canvas.style.height = `${dh}px`;
+}
+(function observeDisplayBox(){
+  const box = $('cbox');
+  if (!box) return;
+  if (window.ResizeObserver) new ResizeObserver(fitCanvasDisplay).observe(box);
+  window.addEventListener('resize', fitCanvasDisplay);
+})();
+
 function updateCanvasSize(doRefit){
   const w = parseInt($('out-width').value, 10);
   const [a,b] = $('out-ratio').value.split(':').map(Number);
   const prevW = W, prevH = H;
   W = w; H = Math.round(w * (b / a));
-  canvas.width = W; canvas.height = H;
+  if (canvas.width !== W) canvas.width = W;
+  if (canvas.height !== H) canvas.height = H;
   $('out-size').textContent = `${W}×${H}`;
+  fitCanvasDisplay();
   if (doRefit && (prevW !== W || prevH !== H) && layers.length) {
     const scaleFactor = Math.min(W / prevW, H / prevH);
     layers.forEach(l => {
@@ -457,17 +587,19 @@ function readMediaFile(file, cb){
   }
 }
 
+function newImageLayer(dataUrl, img){
+  const id = 'l' + (uid++);
+  imgCache.set(id, img);
+  return {
+    id, type:'image', dataUrl, natW: img.width, natH: img.height,
+    scale: Math.min(W/img.width, H/img.height) * 0.85,
+    fitMode:0, borderW:0, borderC:'#ffffff', rot:0, flipX:false, opacity:1, x:W/2, y:H/2, hide:false
+  };
+}
+
 $('add-img-in').onchange = function(){
   const f = this.files && this.files[0]; if(!f) return;
-  readMediaFile(f, (dataUrl, img) => {
-    const id = 'l' + (uid++);
-    imgCache.set(id, img);
-    addLayer({
-      id, type:'image', dataUrl, natW: img.width, natH: img.height,
-      scale: Math.min(W/img.width, H/img.height) * 0.85,
-      fitMode:0, borderW:0, borderC:'#ffffff', rot:0, flipX:false, opacity:1, x:W/2, y:H/2, hide:false
-    });
-  });
+  readMediaFile(f, (dataUrl, img) => addLayer(newImageLayer(dataUrl, img)));
   this.value = '';
 };
 $('replace-img-in').onchange = function(){
@@ -554,7 +686,7 @@ function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getAc
   el.title = enabled ? `${label} (클릭: 단계 변경 / 위아래 드래그: 미세 조절 / 0.6초 길게 누름: 초기화)` : `${label} (현재 레이어에서 미사용)`;
   el.innerHTML = `<span class="knob-lbl">${label}</span><div class="knob-face"><div class="knob-cap"><i></i></div></div><span class="knob-val"></span>`;
   const cap = el.querySelector('.knob-cap'), valEl = el.querySelector('.knob-val');
-  const face = el.querySelector('.knob-face'), ind = el.querySelector('.knob-cap i');
+  const ind = el.querySelector('.knob-cap i');
   const sync = () => {
     const n = enabled ? clamp(getNorm(), 0, 1) : 0;
     cap.style.transform = `rotate(${-135 + n * 270}deg)`;
@@ -627,16 +759,15 @@ function getActiveLayer(){
   return layers[layers.length - 1] || null;
 }
 
-/* 레이어 업/다운 + 교체/삭제 (상단 저장버튼 우측 정사각형) */
 function renderLayerInline(){
   const wrap = $('layer-inline');
   const l = getActiveLayer();
   const idx = l ? layers.indexOf(l) : -1;
   wrap.innerHTML = `
-    <button type="button" class="btn-l" id="btn-layer-up" ${(!l || idx===layers.length-1)?'disabled':''} title="레이어 올리기">▲</button>
-    <button type="button" class="btn-l" id="btn-layer-dn" ${(!l || idx<=0)?'disabled':''} title="레이어 내리기">▼</button>
-    <button type="button" class="btn-l" id="btn-layer-rep" ${!l?'disabled':''} title="선택 레이어 교체">교체</button>
-    <button type="button" class="btn-l del" id="btn-layer-del" ${!l?'disabled':''} title="선택 레이어 삭제">삭제</button>`;
+    <button type="button" class="btn-l" id="btn-layer-up" ${(!l || idx===layers.length-1)?'disabled':''} title="레이어 올리기"><span class="ic">▲</span>올림</button>
+    <button type="button" class="btn-l" id="btn-layer-dn" ${(!l || idx<=0)?'disabled':''} title="레이어 내리기"><span class="ic">▼</span>내림</button>
+    <button type="button" class="btn-l" id="btn-layer-rep" ${!l?'disabled':''} title="선택 레이어 교체"><span class="ic">⇄</span>교체</button>
+    <button type="button" class="btn-l del" id="btn-layer-del" ${!l?'disabled':''} title="선택 레이어 삭제"><span class="ic">✕</span>삭제</button>`;
   $('btn-layer-up').onclick = () => { if(l && idx<layers.length-1){ pushUndo(); [layers[idx],layers[idx+1]]=[layers[idx+1],layers[idx]]; renderAll(); scheduleSave(); } };
   $('btn-layer-dn').onclick = () => { if(l && idx>0){ pushUndo(); [layers[idx],layers[idx-1]]=[layers[idx-1],layers[idx]]; renderAll(); scheduleSave(); } };
   $('btn-layer-rep').onclick = () => {
@@ -650,13 +781,13 @@ function renderLayerInline(){
     pushUndo();
     const i = layers.indexOf(l);
     if (i > -1) layers.splice(i, 1);
+    imgCache.delete(l.id);
     if (selId === l.id) selId = null;
     if (activeByType[l.type] === l.id) activeByType[l.type] = null;
     renderAll(); scheduleSave();
   };
 }
 
-/* 노브컨트롤박스: 탭별 구성 + 활성화 좌 / 비활성화 우 배열 */
 function renderMasterCtrl(){
   const bar = $('master-ctrl');
   bar.innerHTML = '';
@@ -669,10 +800,7 @@ function renderMasterCtrl(){
 
   const isFitOn = () => {
     if (!l) return false;
-    if (isImg) return !!l.fitActive;
-    if (isTxt) return !!l.fitActive;
-    if (isShp) return !!l.fitActive;
-    return false;
+    return !!l.fitActive;
   };
 
   const knobFit = {
@@ -750,16 +878,15 @@ function renderMasterCtrl(){
       if(isImg) l.scale = clamp(s0*Math.pow(1.012,dy),0.1,4);
       else if(isTxt) l.scale = clamp(s0*Math.pow(1.012,dy),0.3,3);
       else l.thick = Math.round(clamp(s0+dy*0.5,2,96));
-      renderMasterCtrl();
     },
     onClick:()=>{
       l.fitActive = false;
       if(isImg) l.scale = clamp(l.scale >= 1.5 ? 0.5 : l.scale + 0.25, 0.1, 4);
       else if(isTxt) l.scale = l.scale >= 1.8 ? 0.8 : +(l.scale + 0.25).toFixed(2);
       else { const ci=THICK_STEPS.findIndex(v=>v>=(l.thick||12)); l.thick=THICK_STEPS[(ci+1)%THICK_STEPS.length]; }
-      renderMasterCtrl();
     },
     onReset:()=>{
+      l.fitActive = false;
       if(isImg) l.scale = Math.min(W/l.natW, H/l.natH) * 0.85;
       else if(isTxt) l.scale = 1;
       else l.thick = 12;
@@ -772,7 +899,7 @@ function renderMasterCtrl(){
     getNorm: ()=> (isImg ? (l?.borderW||0) : (l?.strokeW||0))/26,
     getText: ()=> `${isImg ? (l?.borderW||0) : (l?.strokeW||0)}px`,
     onDrag: (dy,s0)=> { const v=Math.round(clamp(s0+dy*0.2,0,26)); if(isImg) l.borderW=v; else l.strokeW=v; },
-    onClick: ()=> { const cur=isImg?(l.borderW||0):(l.strokeW||0); const ci=STROKE_STEPS.findIndex(v=>v>=cur); const nv=STROKE_STEPS[(ci+1)%STROKE_STEPS.length]; if(isImg) l.borderW=nv; else l.strokeW=nv; },
+    onClick: ()=> { const cur=isImg?(l.borderW||0):(l.strokeW||0); const ci=STROKE_STEPS.findIndex(v=>v>cur); const nv=ci<0?0:STROKE_STEPS[ci]; if(isImg) l.borderW=nv; else l.strokeW=nv; },
     onReset: ()=> { if(isImg) l.borderW=0; else l.strokeW=0; }
   };
 
@@ -839,7 +966,7 @@ function renderMasterCtrl(){
   } else if (isTxt) {
     specs = [knobFit, knobSize, knobFont, knobColor, knobBorder, knobRot];
   } else {
-    specs = [knobFit, knobSize, knobBorder, knobRot, knobFlip];
+    specs = [knobFit, knobSize, knobBorder, knobRot, knobFlip, knobColor];
   }
 
   const ordered = [...specs.filter(s=>s.enabled), ...specs.filter(s=>!s.enabled)];
@@ -908,7 +1035,7 @@ function renderAll(){
 ['out-width','out-ratio'].forEach(id => $(id).addEventListener('change', () => { updateCanvasSize(true); renderAll(); scheduleSave(); }));
 $('btn-clear').onclick = () => {
   if (!confirm('모든 레이어를 초기화할까요?')) return;
-  pushUndo(); layers = []; selId = null; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; renderAll(); scheduleSave();
+  pushUndo(); layers = []; selId = null; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; imgCache.clear(); renderAll(); scheduleSave();
 };
 
 let dragging = null;
@@ -933,6 +1060,7 @@ canvas.addEventListener('pointermove', e => {
   draw();
 });
 canvas.addEventListener('pointerup', () => { if(dragging){ dragging = null; scheduleSave(); } });
+canvas.addEventListener('pointercancel', () => { if(dragging){ dragging = null; scheduleSave(); } });
 
 document.querySelectorAll('.js-save').forEach(b => b.onclick = () => {
   draw();
@@ -980,8 +1108,50 @@ async function restore(){
       uid = st.uid || (layers.length + 1);
       renderAll();
     };
+    r.onerror = () => renderAll();
   } catch(e){ renderAll(); }
 }
+
+/* 디스플레이 영역 드래그 앤 드롭 (사진·PDF) */
+(function initDisplayDrop(){
+  const mon = document.querySelector('.mon');
+  const box = $('cbox');
+  if (!mon || !box) return;
+  let dragDepth = 0;
+
+  const hasFiles = (e) => !!(e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files'));
+
+  ['dragenter', 'dragover'].forEach(ev => {
+    mon.addEventListener(ev, (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      if (ev === 'dragenter') dragDepth++;
+      mon.classList.add('drag-over');
+    });
+  });
+
+  ['dragleave', 'dragend'].forEach(ev => {
+    mon.addEventListener(ev, () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) mon.classList.remove('drag-over');
+    });
+  });
+
+  mon.addEventListener('drop', (e) => {
+    dragDepth = 0;
+    mon.classList.remove('drag-over');
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files || []).filter(f =>
+      (f.type && (f.type.startsWith('image/') || f.type === 'application/pdf')) || /\.(png|jpe?g|webp|gif|bmp|svg|pdf)$/i.test(f.name)
+    );
+    if (!files.length) return;
+    files.forEach(f => {
+      readMediaFile(f, (dataUrl, img) => addLayer(newImageLayer(dataUrl, img)));
+    });
+  });
+})();
 
 restore();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
