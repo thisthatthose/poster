@@ -120,7 +120,7 @@ main{
 }
 canvas{
   display:block;max-width:100%;max-height:100%;
-  cursor:grab;
+  cursor:grab;touch-action:none;
   border-radius:2px;
   background-color:var(--chk2);
   background-image:
@@ -1069,24 +1069,100 @@ function canvasPos(cx, cy){
   const r = canvas.getBoundingClientRect();
   return { x: (cx - r.left) * (W / r.width), y: (cy - r.top) * (H / r.height) };
 }
+
+/* 핀치 투 줌: 두 손가락으로 선택된 레이어 확대/축소 (두 손가락 중심 이동도 따라감) */
+const pointers = new Map();
+let pinch = null;
+function scaleRange(l){
+  if (l.type === 'image') return [0.1, 4];
+  if (l.type === 'text')  return [0.3, 6];
+  return [0.1, 8];
+}
+function pinchMetrics(){
+  const [a, b] = Array.from(pointers.values());
+  return {
+    dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+    mid: canvasPos((a.x + b.x) / 2, (a.y + b.y) / 2)
+  };
+}
+function startPinch(l){
+  const m = pinchMetrics();
+  pinch = {
+    l, d0: m.dist, s0: l.scale || 1,
+    mx0: m.mid.x, my0: m.mid.y, lx0: l.x, ly0: l.y,
+    pushed: !!(dragging && dragging.moved)
+  };
+  dragging = null;
+}
+function endPinchIfNeeded(){
+  if (!pinch || pointers.size >= 2) return;
+  const l = pinch.l;
+  pinch = null;
+  renderAll();
+  scheduleSave();
+  /* 한 손가락이 남아 있으면 점프 없이 이어서 드래그 */
+  if (pointers.size === 1) {
+    const rest = Array.from(pointers.values())[0];
+    const p = canvasPos(rest.x, rest.y);
+    dragging = { l, dx: p.x - l.x, dy: p.y - l.y, moved: true };
+  }
+}
+
 canvas.addEventListener('pointerdown', e => {
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  canvas.setPointerCapture(e.pointerId);
   const l = getActiveLayer();
   if (!l) return;
+  if (pointers.size === 2) { startPinch(l); return; }
+  if (pointers.size > 2) return;
   selId = l.id; activeByType[l.type] = l.id;
-  canvas.setPointerCapture(e.pointerId);
   const p = canvasPos(e.clientX, e.clientY);
   dragging = { l, dx: p.x - l.x, dy: p.y - l.y, moved: false };
   renderAll();
 });
 canvas.addEventListener('pointermove', e => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pointers.size >= 2) {
+    if (!pinch.pushed) { pinch.pushed = true; pushUndo(); }
+    const m = pinchMetrics();
+    const l = pinch.l;
+    const [lo, hi] = scaleRange(l);
+    l.fitActive = false;
+    l.scale = clamp(pinch.s0 * (m.dist / pinch.d0), lo, hi);
+    l.x = pinch.lx0 + (m.mid.x - pinch.mx0);
+    l.y = pinch.ly0 + (m.mid.y - pinch.my0);
+    draw();
+    return;
+  }
   if (!dragging) return;
   if (!dragging.moved) { dragging.moved = true; pushUndo(); }
   const p = canvasPos(e.clientX, e.clientY);
   dragging.l.x = p.x - dragging.dx; dragging.l.y = p.y - dragging.dy;
   draw();
 });
-canvas.addEventListener('pointerup', () => { if(dragging){ dragging = null; scheduleSave(); } });
-canvas.addEventListener('pointercancel', () => { if(dragging){ dragging = null; scheduleSave(); } });
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if (pinch) { endPinchIfNeeded(); return; }
+  if (dragging && pointers.size === 0) { dragging = null; scheduleSave(); }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+/* 데스크톱: 트랙패드 핀치(Ctrl+휠)·마우스 휠로도 확대/축소 */
+let wheelUndoTimer = null;
+canvas.addEventListener('wheel', e => {
+  const l = getActiveLayer();
+  if (!l) return;
+  e.preventDefault();
+  if (!wheelUndoTimer) pushUndo();
+  clearTimeout(wheelUndoTimer);
+  wheelUndoTimer = setTimeout(() => { wheelUndoTimer = null; renderAll(); scheduleSave(); }, 350);
+  const [lo, hi] = scaleRange(l);
+  const k = e.ctrlKey ? 0.01 : 0.0015;
+  l.fitActive = false;
+  l.scale = clamp((l.scale || 1) * Math.exp(-e.deltaY * k), lo, hi);
+  draw();
+}, { passive: false });
 
 document.querySelectorAll('.js-save').forEach(b => b.onclick = () => {
   draw();
