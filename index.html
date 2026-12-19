@@ -171,7 +171,7 @@ canvas:active{cursor:grabbing}
   overflow:hidden;
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
 }
-.tb-btn .ic, .btn-l .ic{font-size:clamp(11px,1.1vw,14px);line-height:1;font-weight:300}
+.tb-btn .ic, .btn-l .ic{font-size:clamp(15px,1.6vw,18px);line-height:1;font-weight:400}
 .tb-btn:hover:not(:disabled), .btn-l:hover:not(:disabled){background:linear-gradient(var(--keyh1),var(--keyh2))}
 .tb-btn:active:not(:disabled), .btn-l:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.22)}
 .tb-btn:disabled, .btn-l:disabled{opacity:.36;cursor:default}
@@ -409,10 +409,10 @@ canvas:active{cursor:grabbing}
     <div class="card controls-card">
       <div class="toolbar-wrap">
         <div class="toolbar">
-          <button class="tb-btn" id="btn-undo" type="button" disabled><span class="ic">↶</span>취소</button>
-          <button class="tb-btn" id="btn-redo" type="button" disabled><span class="ic">↷</span>다시</button>
-          <button class="tb-btn dan" id="btn-clear" type="button"><span class="ic">⌫</span>초기화</button>
-          <button class="tb-btn save js-save" type="button"><span class="ic">⤓</span>저장</button>
+<button class="tb-btn" id="btn-undo" type="button" title="취소" aria-label="취소" disabled><span class="ic">↶</span></button>
+<button class="tb-btn" id="btn-redo" type="button" title="다시" aria-label="다시" disabled><span class="ic">↷</span></button>
+<button class="tb-btn dan" id="btn-clear" type="button" title="초기화" aria-label="초기화"><span class="ic">⌫</span></button>
+<button class="tb-btn save js-save" type="button" title="저장" aria-label="저장"><span class="ic">⤓</span></button>
           <div class="layer-inline" id="layer-inline"></div>
         </div>
       </div>
@@ -790,10 +790,10 @@ function renderLayerInline(){
   const l = getActiveLayer();
   const idx = l ? layers.indexOf(l) : -1;
   wrap.innerHTML = `
-    <button type="button" class="btn-l" id="btn-layer-up" ${(!l || idx===layers.length-1)?'disabled':''} title="레이어 올리기"><span class="ic">▲</span>올림</button>
-    <button type="button" class="btn-l" id="btn-layer-dn" ${(!l || idx<=0)?'disabled':''} title="레이어 내리기"><span class="ic">▼</span>내림</button>
-    <button type="button" class="btn-l" id="btn-layer-rep" ${!l?'disabled':''} title="선택 레이어 교체"><span class="ic">⇄</span>교체</button>
-    <button type="button" class="btn-l del" id="btn-layer-del" ${!l?'disabled':''} title="선택 레이어 삭제"><span class="ic">✕</span>삭제</button>`;
+  <button type="button" class="btn-l" id="btn-layer-up" ${(!l || idx===layers.length-1)?'disabled':''} title="레이어 올리기" aria-label="올림"><span class="ic">▲</span></button>
+  <button type="button" class="btn-l" id="btn-layer-dn" ${(!l || idx<=0)?'disabled':''} title="레이어 내리기" aria-label="내림"><span class="ic">▼</span></button>
+  <button type="button" class="btn-l" id="btn-layer-rep" ${!l?'disabled':''} title="선택 레이어 교체" aria-label="교체"><span class="ic">⇄</span></button>
+  <button type="button" class="btn-l del" id="btn-layer-del" ${!l?'disabled':''} title="선택 레이어 삭제" aria-label="삭제"><span class="ic">✕</span></button>`;
   $('btn-layer-up').onclick = () => { if(l && idx<layers.length-1){ pushUndo(); [layers[idx],layers[idx+1]]=[layers[idx+1],layers[idx]]; renderAll(); scheduleSave(); } };
   $('btn-layer-dn').onclick = () => { if(l && idx>0){ pushUndo(); [layers[idx],layers[idx-1]]=[layers[idx-1],layers[idx]]; renderAll(); scheduleSave(); } };
   $('btn-layer-rep').onclick = () => {
