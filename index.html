@@ -264,7 +264,7 @@ canvas:active{cursor:grabbing}
   color:var(--ink);font-size:11px;font-weight:400;cursor:pointer;
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
 }
-.slot-btn .led{width:20px;height:5px;border-radius:3px;background:var(--sec-c);box-shadow:0 0 6px var(--sec-c);cursor:pointer;transform:translateY(-6px)}
+.slot-btn .led{width:20px;height:5px;border-radius:3px;background:var(--sec-c);box-shadow:0 0 6px var(--sec-c);pointer-events:none;transform:translateY(-6px)}
 .slot-btn span{transform:translateY(3px)}
 .slot.hidden .slot-btn .led{background:var(--led-off);box-shadow:none}
 .slot.hidden .slot-btn span{opacity:.45;text-decoration:line-through}
@@ -564,7 +564,7 @@ function triggerAdd(type){
   if (type === 'image') $('add-img-in').click();
   else if (type === 'shape') addLayer({
     id:'l'+(uid++), type:'shape', shape:'rect',
-    color:'#14b8a6', hl:false, thick:12, scale:1, rot:0, flipX:false, opacity:1,
+    color:'#14b8a6', hl:false, fill:false, thick:12, scale:1, rot:0, flipX:false, opacity:1,
     x:W/2, y:H/2, hide:false
   });
   else if (type === 'text') addLayer({
@@ -680,14 +680,17 @@ function draw(){
         ctx.globalAlpha = Math.min(l.opacity ?? 0.55, 0.65);
         ctx.lineWidth = Math.max(22, (l.thick || 12) * 2.0);
       }
+      const filled = !!l.fill;
       if (l.shape === 'line') {
         ctx.beginPath(); ctx.moveTo(-sz * 0.6, 0); ctx.lineTo(sz * 0.6, 0); ctx.stroke();
       } else if (l.shape === 'tri') {
-        ctx.beginPath(); ctx.moveTo(0, -sz/2); ctx.lineTo(sz/2, sz/2); ctx.lineTo(-sz/2, sz/2); ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -sz/2); ctx.lineTo(sz/2, sz/2); ctx.lineTo(-sz/2, sz/2); ctx.closePath();
+        if (filled) ctx.fill(); else ctx.stroke();
       } else if (l.shape === 'rect') {
-        ctx.strokeRect(-sz/2, -sz/2, sz, sz);
+        if (filled) ctx.fillRect(-sz/2, -sz/2, sz, sz); else ctx.strokeRect(-sz/2, -sz/2, sz, sz);
       } else if (l.shape === 'circle') {
-        ctx.beginPath(); ctx.arc(0, 0, sz/2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, sz/2, 0, Math.PI * 2);
+        if (filled) ctx.fill(); else ctx.stroke();
       }
     } else if (l.type === 'text') {
       const f = FONTS.find(x => x.id === l.font) || FONTS[0];
@@ -706,10 +709,15 @@ function draw(){
   });
 }
 
-function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getActive, onDrag, onClick, onReset }){
+const KNOB_STEP_PX = 18;
+function syncAllKnobs(){
+  document.querySelectorAll('#master-ctrl .knob').forEach(k => { if (k._sync) k._sync(); });
+}
+
+function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getActive, onDrag, onStep, onClick, onReset }){
   const el = document.createElement('div');
   el.className = 'knob' + (enabled ? '' : ' disabled');
-  el.title = enabled ? `${label} (클릭: 단계 변경 / 위아래 드래그: 미세 조절 / 0.6초 길게 누름: 초기화)` : `${label} (현재 레이어에서 미사용)`;
+  el.title = enabled ? `${label} (클릭: 단계 변경 / 위아래 드래그: 조절 / 0.6초 길게 누름: 초기화)` : `${label} (현재 레이어에서 미사용)`;
   el.innerHTML = `<span class="knob-lbl">${label}</span><div class="knob-face"><div class="knob-cap"><i></i></div></div><span class="knob-val"></span>`;
   const cap = el.querySelector('.knob-cap'), valEl = el.querySelector('.knob-val');
   const ind = el.querySelector('.knob-cap i');
@@ -727,43 +735,73 @@ function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getAc
       }
     }
   };
+  el._sync = sync;
   sync();
   if (!enabled) return el;
+
   let st = null;
   let holdTimer = null;
   const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+  /* 드래그 중에는 노브 요소를 다시 만들지 않고(포인터 캡처 유지) 모든 노브 표시만 갱신 */
+  const refresh = () => { syncAllKnobs(); draw(); };
+
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
 
   el.addEventListener('pointerdown', (e) => {
-    el.setPointerCapture(e.pointerId);
-    st = { y: e.clientY, startVal: getVal(), moved: false, resetDone: false };
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    clearHold();
+    st = { id: e.pointerId, y: e.clientY, stepY: e.clientY, startVal: getVal(), moved: false, resetDone: false };
     if (onReset) {
       holdTimer = setTimeout(() => {
-        if (st && !st.moved) {
+        holdTimer = null;
+        if (st && !st.moved && !st.resetDone) {
           st.resetDone = true;
           pushUndo();
           onReset();
-          sync();
-          draw();
+          refresh();
           scheduleSave();
         }
       }, 600);
     }
   });
+
   el.addEventListener('pointermove', (e) => {
-    if (!st || !onDrag || st.resetDone) return;
-    const dy = st.y - e.clientY;
-    if (Math.abs(dy) > 4) {
+    if (!st || st.id !== e.pointerId || st.resetDone) return;
+    if (!onDrag && !onStep) return;
+    const dy = st.y - e.clientY;           /* 위로 드래그 = 양수 */
+    if (!st.moved) {
+      if (Math.abs(dy) <= 4) return;       /* 클릭과 구분하는 최소 이동량 */
       clearHold();
-      if (!st.moved) { st.moved = true; pushUndo(); }
-      onDrag(dy, st.startVal);
-      sync(); draw();
+      st.moved = true;
+      pushUndo();
     }
+    if (onDrag) {
+      /* 이미 드래그가 시작된 뒤에는 시작점 근처로 돌아와도 값이 따라오도록 항상 반영 */
+      onDrag(dy, st.startVal);
+    } else {
+      const n = Math.trunc((st.stepY - e.clientY) / KNOB_STEP_PX);
+      if (n) {
+        const dir = n > 0 ? 1 : -1;
+        for (let i = 0; i < Math.abs(n); i++) onStep(dir);
+        st.stepY -= n * KNOB_STEP_PX;
+      }
+    }
+    refresh();
   });
-  const endPress = () => {
+
+  const endPress = (e) => {
     clearHold();
-    if (!st) return;
-    const moved = st.moved, resetDone = st.resetDone; st = null;
-    if (!moved && !resetDone && onClick) { pushUndo(); onClick(); sync(); draw(); }
+    if (!st || st.id !== e.pointerId) return;
+    const { moved, resetDone } = st;
+    st = null;
+    let changed = moved || resetDone;
+    if (!moved && !resetDone && onClick && e.type === 'pointerup') {
+      pushUndo();
+      onClick();
+      changed = true;
+    }
+    if (changed) { draw(); renderMasterCtrl(); }   /* 활성/비활성 노브 구성까지 새로 반영 */
     scheduleSave();
   };
   el.addEventListener('pointerup', endPress);
@@ -824,9 +862,37 @@ function renderMasterCtrl(){
   const isShp = type === 'shape';
   const isTxt = type === 'text';
 
-  const isFitOn = () => {
-    if (!l) return false;
-    return !!l.fitActive;
+  const isFitOn = () => !!(l && l.fitActive);
+
+  const fitOn = () => {
+    if (isImg) {
+      l.scale = Math.max(W / l.natW, H / l.natH);
+      l.x = W / 2; l.y = H / 2; l.fitMode = 1;
+    } else if (isTxt) {
+      const f = FONTS.find(x => x.id === l.font) || FONTS[0];
+      const lines = (l.text || '').replace(/\r/g,'').split('\n');
+      ctx.save();
+      ctx.font = `${f.w} ${l.size}px ${f.fam}`;
+      const maxW = Math.max(1, ...lines.map(line => ctx.measureText(line || ' ').width));
+      ctx.restore();
+      l.scale = clamp((W * 0.94) / maxW, 0.3, 6);
+      l.x = W / 2; l.fitMode = 1;
+    } else if (isShp) {
+      l.scale = Math.max(W, H) / 360;
+      l.x = W / 2; l.y = H / 2;
+    }
+    l.fitActive = true;
+  };
+  const fitOff = () => {
+    if (isImg) {
+      l.scale = Math.min(W / l.natW, H / l.natH) * 0.85;
+      l.x = W / 2; l.y = H / 2; l.fitMode = 0;
+    } else if (isTxt) {
+      l.scale = 1; l.x = W / 2; l.fitMode = 0;
+    } else if (isShp) {
+      l.scale = 1; l.x = W / 2; l.y = H / 2;
+    }
+    l.fitActive = false;
   };
 
   const knobFit = {
@@ -835,57 +901,14 @@ function renderMasterCtrl(){
     getNorm: ()=> isFitOn() ? 1 : 0,
     getText: ()=> isFitOn() ? 'ON' : 'OFF',
     getActive: isFitOn,
-    onClick: ()=>{
-      if (isImg) {
-        if (!l.fitActive) {
-          l.scale = Math.max(W / l.natW, H / l.natH);
-          l.x = W / 2; l.y = H / 2;
-          l.fitActive = true;
-          l.fitMode = 1;
-        } else {
-          l.scale = Math.min(W / l.natW, H / l.natH) * 0.85;
-          l.x = W / 2; l.y = H / 2;
-          l.fitActive = false;
-          l.fitMode = 0;
-        }
-      } else if (isTxt) {
-        if (!l.fitActive) {
-          const f = FONTS.find(x => x.id === l.font) || FONTS[0];
-          const lines = (l.text || '').replace(/\r/g,'').split('\n');
-          ctx.save();
-          ctx.font = `${f.w} ${l.size}px ${f.fam}`;
-          const maxW = Math.max(1, ...lines.map(line => ctx.measureText(line || ' ').width));
-          ctx.restore();
-          l.scale = clamp((W * 0.94) / maxW, 0.3, 6);
-          l.x = W / 2;
-          l.fitActive = true;
-          l.fitMode = 1;
-        } else {
-          l.scale = 1;
-          l.x = W / 2;
-          l.fitActive = false;
-          l.fitMode = 0;
-        }
-      } else if (isShp) {
-        if (!l.fitActive) {
-          l.scale = Math.max(W, H) / 360;
-          l.x = W / 2; l.y = H / 2;
-          l.fitActive = true;
-        } else {
-          l.scale = 1;
-          l.x = W / 2; l.y = H / 2;
-          l.fitActive = false;
-        }
-      }
-      renderMasterCtrl();
-    },
+    onClick: ()=>{ if (isFitOn()) fitOff(); else fitOn(); },
+    onStep: (d)=>{ if (d > 0 && !isFitOn()) fitOn(); else if (d < 0 && isFitOn()) fitOff(); },
     onReset: ()=>{
       l.fitActive = false;
       l.fitMode = 0;
       if (isImg) { l.x=W/2; l.y=H/2; l.scale=Math.min(W/l.natW,H/l.natH)*0.85; }
       else if (isTxt) { l.x=W/2; l.scale=1; }
       else { l.x=W/2; l.y=H/2; l.scale=1; }
-      renderMasterCtrl();
     }
   };
 
@@ -895,14 +918,14 @@ function renderMasterCtrl(){
     getNorm: ()=> {
       if(!l) return 0;
       if(isImg) return Math.log(clamp(l.scale,0.1,4)/0.1)/Math.log(4/0.1);
-      if(isTxt) return Math.log(clamp(l.scale,0.3,3)/0.3)/Math.log(3/0.3);
+      if(isTxt) return Math.log(clamp(l.scale,0.3,6)/0.3)/Math.log(6/0.3);
       return ((l.thick||12)-2)/94;
     },
     getText: ()=> !l ? '-' : (isShp ? `${l.thick||12}px` : `${Math.round(l.scale*100)}%`),
     onDrag:(dy,s0)=>{
       l.fitActive = false;
       if(isImg) l.scale = clamp(s0*Math.pow(1.012,dy),0.1,4);
-      else if(isTxt) l.scale = clamp(s0*Math.pow(1.012,dy),0.3,3);
+      else if(isTxt) l.scale = clamp(s0*Math.pow(1.012,dy),0.3,6);
       else l.thick = Math.round(clamp(s0+dy*0.5,2,96));
     },
     onClick:()=>{
@@ -945,6 +968,7 @@ function renderMasterCtrl(){
     getNorm: ()=> l?.flipX?1:0,
     getText: ()=> l?.flipX?'좌우':'정방향',
     onClick: ()=> { l.flipX=!l.flipX; },
+    onStep: (d)=> { l.flipX = d > 0; },
     onReset: ()=> { l.flipX = false; }
   };
 
@@ -954,16 +978,35 @@ function renderMasterCtrl(){
     getNorm: ()=> Math.max(0, SHAPES.findIndex(s=>s.id===l?.shape))/Math.max(1,SHAPES.length-1),
     getText: ()=> (SHAPES.find(s=>s.id===l?.shape)||SHAPES[0]).name,
     onClick: ()=>{ const i=SHAPES.findIndex(s=>s.id===l.shape); l.shape=SHAPES[(i+1)%SHAPES.length].id; },
+    onStep: (d)=>{ const i=Math.max(0, SHAPES.findIndex(s=>s.id===l.shape)); l.shape=SHAPES[clamp(i+d,0,SHAPES.length-1)].id; },
     onReset: ()=>{ l.shape = 'rect'; }
   };
 
+  const setHl = (on) => {
+    if (!!l.hl === on) return;
+    l.hl = on;
+    if (on) { l.color = '#fff200'; l.opacity = 0.55; } else { l.opacity = 1; }
+  };
   const knobHl = {
     label:'형광펜', enabled: !!l && isShp,
     getVal: ()=> l?.hl?1:0,
     getNorm: ()=> l?.hl?1:0,
     getText: ()=> l?.hl?'ON':'OFF',
-    onClick: ()=>{ l.hl=!l.hl; if(l.hl){ l.color='#fff200'; l.opacity=0.55; } else { l.opacity=1; } },
+    onClick: ()=>{ setHl(!l.hl); },
+    onStep: (d)=>{ setHl(d > 0); },
     onReset: ()=>{ l.hl = false; l.opacity = 1; }
+  };
+
+  /* 도형 채움: 윤곽선 ↔ 채운 모양 (선 모양에는 적용 안 됨) */
+  const knobFill = {
+    label:'채움', enabled: !!l && isShp && l.shape !== 'line',
+    getVal: ()=> l?.fill?1:0,
+    getNorm: ()=> l?.fill?1:0,
+    getText: ()=> l?.fill?'ON':'OFF',
+    getActive: ()=> !!l?.fill,
+    onClick: ()=>{ l.fill = !l.fill; },
+    onStep: (d)=>{ l.fill = d > 0; },
+    onReset: ()=>{ l.fill = false; }
   };
 
   const knobFont = {
@@ -973,6 +1016,7 @@ function renderMasterCtrl(){
     getText: ()=> (FONTS.find(f=>f.id===l?.font)||FONTS[0]).name,
     getAccent: ()=> FONT_COLORS[l?.font] || '#14b8a6',
     onClick: ()=>{ const i=FONTS.findIndex(f=>f.id===l.font); l.font=FONTS[(i+1)%FONTS.length].id; },
+    onStep: (d)=>{ const i=Math.max(0, FONTS.findIndex(f=>f.id===l.font)); l.font=FONTS[clamp(i+d,0,FONTS.length-1)].id; },
     onReset: ()=>{ l.font = 'impact'; }
   };
 
@@ -983,12 +1027,13 @@ function renderMasterCtrl(){
     getText: ()=> COLOR_NAMES[l?.color] || '색상',
     getAccent: ()=> l?.color || '#ffffff',
     onClick: ()=>{ const i=COLORS.indexOf(l.color); l.color=COLORS[(i+1)%COLORS.length]; },
+    onStep: (d)=>{ const i=Math.max(0, COLORS.indexOf(l.color)); l.color=COLORS[clamp(i+d,0,COLORS.length-1)]; },
     onReset: ()=>{ l.color = isShp ? '#14b8a6' : '#ffffff'; }
   };
 
   let specs;
   if (isShp) {
-    specs = [knobFit, knobSize, knobShape, knobHl, knobColor, knobFlip];
+    specs = [knobFit, knobSize, knobShape, knobHl, knobColor, knobFill];
   } else if (isTxt) {
     specs = [knobFit, knobSize, knobFont, knobColor, knobBorder, knobRot];
   } else {
@@ -1021,13 +1066,14 @@ function buildRow(type, slotsId, label){
 
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'slot-btn';
-    btn.innerHTML = `<i class="led" title="클릭: 숨기기/보이기"></i><span>${label}${n + 1}</span>`;
-    btn.onclick = (e) => {
-      if (e.target.classList.contains('led')) {
-        pushUndo(); l.hide = !l.hide; renderAll(); scheduleSave();
-      } else {
-        activeByType[type] = l.id; selId = l.id; renderAll();
-      }
+    btn.innerHTML = `<i class="led"></i><span>${label}${n + 1}</span>`;
+    btn.title = '클릭: 켜기/끄기';
+    btn.setAttribute('aria-pressed', l.hide ? 'false' : 'true');
+    btn.onclick = () => {
+      pushUndo();
+      l.hide = !l.hide;
+      activeByType[type] = l.id; selId = l.id;
+      renderAll(); scheduleSave();
     };
 
     slot.appendChild(btn);
@@ -1112,7 +1158,7 @@ canvas.addEventListener('pointerdown', e => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   canvas.setPointerCapture(e.pointerId);
   const l = getActiveLayer();
-  if (!l) return;
+  if (!l || l.hide) return;
   if (pointers.size === 2) { startPinch(l); return; }
   if (pointers.size > 2) return;
   selId = l.id; activeByType[l.type] = l.id;
@@ -1152,7 +1198,7 @@ canvas.addEventListener('pointercancel', endPointer);
 let wheelUndoTimer = null;
 canvas.addEventListener('wheel', e => {
   const l = getActiveLayer();
-  if (!l) return;
+  if (!l || l.hide) return;
   e.preventDefault();
   if (!wheelUndoTimer) pushUndo();
   clearTimeout(wheelUndoTimer);
