@@ -64,11 +64,11 @@ header{
 }
 .bar{
   max-width:min(1440px,98vw);margin:0 auto;padding:8px 14px;
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  display:flex;align-items:center;gap:10px;flex-wrap:nowrap;
 }
-h1{font-size:15px;font-weight:500;letter-spacing:-0.02em;margin-right:auto;display:flex;align-items:center;gap:9px;white-space:nowrap}
+h1{font-size:15px;font-weight:500;letter-spacing:-0.02em;flex:none;display:flex;align-items:center;gap:9px;white-space:nowrap}
 h1:before{content:"";width:18px;height:12px;border-radius:3px;background:linear-gradient(90deg,#4f6bff 0 33%,#10b981 33% 66%,#ec4899 66%);box-shadow:0 0 0 2px #2a3340}
-.out{display:flex;align-items:center;gap:6px;height:36px;background:#0d1319;border:1px solid #2a3340;border-radius:10px;padding:0 5px 0 11px;font-size:12px;color:#b4bfcd;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.out{margin-left:auto;min-width:0;display:flex;align-items:center;gap:6px;height:36px;background:#0d1319;border:1px solid #2a3340;border-radius:10px;padding:0 5px 0 11px;font-size:12px;color:#b4bfcd;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
 .out-lbl{white-space:nowrap}
 .out-sel-group{display:flex;align-items:center;gap:5px}
 .out select{background:linear-gradient(#26303c,#1a222c);color:#fff;border:1px solid #3a4658;border-radius:7px;padding:0 6px;height:26px;font-size:12px;font-weight:400;cursor:pointer}
@@ -279,6 +279,12 @@ canvas:active{cursor:grabbing}
   padding:7px 10px;font-size:12px;background:var(--field);
 }
 
+/* 좁은 폰: 제목 장식을 줄여 공간 확보 */
+@media (max-width:479px){
+  h1{font-size:13px;gap:0}
+  h1:before,h1 small{display:none}
+}
+
 /* 가로모드: 디스플레이(6.5) 좌측 / 컨트롤·슬롯(3.5) 우측 */
 @media (orientation: landscape) and (min-width: 720px) {
   main{
@@ -306,12 +312,15 @@ canvas:active{cursor:grabbing}
 
 /* 세로모드 */
 @media (orientation: portrait), (max-width: 719px) {
-  .bar{padding:8px 10px;gap:6px}
-  .out{width:100%;height:auto;padding:6px 8px;flex-wrap:nowrap;justify-content:space-between;gap:8px}
-  .out-lbl{font-size:11.5px;color:#b4bfcd;order:1}
-  #out-size{order:2;margin-right:auto}
-  .out-sel-group{order:3;margin-left:auto}
-  .out select{height:26px;font-size:11.5px;padding:0 5px}
+  /* 세로모드: 제목 옆 한 줄에 출력 크기 / 해상도 / 비율 */
+  .bar{padding:8px 8px;gap:6px}
+  .out{flex:0 1 auto;height:34px;padding:0 3px;gap:4px}
+  .out-lbl{display:none}
+  #out-size{flex:none;min-width:64px;font-size:10.5px;padding:0 4px}
+  .out-sel-group{min-width:0;gap:4px}
+  .out select{height:26px;font-size:11px;padding:0 2px;min-width:0}
+  #out-width{width:64px;flex:none}
+  #out-ratio{width:88px;flex:0 1 88px}
 
   /* 세로모드: 디스플레이 + 컨트롤박스를 카드 하나로 묶음.
      디스플레이는 기존(6.5)보다 컨트롤박스(3.5)의 절반(1.75)만큼 줄여 4.75 : 5.25.
@@ -377,23 +386,23 @@ canvas:active{cursor:grabbing}
 </head>
 <body>
 <header><div class="bar">
-  <h1>Daijou Poster <small style="font:400 10px var(--f-num);opacity:.55">v9</small></h1>
+  <h1>Daijou Poster <small style="font:400 10px var(--f-num);opacity:.55">v11</small></h1>
   <div class="out">
     <span class="out-lbl">출력</span>
     <span id="out-size">1080×1440</span>
     <div class="out-sel-group">
-      <select id="out-width" aria-label="출력 너비">
-        <option value="180">180px</option>
-        <option value="720">720px</option>
-        <option value="1080" selected>1080px</option>
-        <option value="1440">1440px</option>
-      </select>
       <select id="out-ratio" aria-label="포스터 비율">
         <option value="3:4" selected>3:4 (기본)</option>
         <option value="6:8">6:8 (리플릿)</option>
         <option value="9:16">9:16 (스토리)</option>
         <option value="19.5:9">19.5:9 (갤럭시)</option>
         <option value="1:1">1:1 (정사각)</option>
+      </select>
+      <select id="out-width" aria-label="출력 너비">
+        <option value="180">180px</option>
+        <option value="720">720px</option>
+        <option value="1080" selected>1080px</option>
+        <option value="1440">1440px</option>
       </select>
     </div>
   </div>
