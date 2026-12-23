@@ -274,6 +274,10 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
 }
 .bg-slot-btn:hover{border-color:var(--sec-c)}
+.bg-slot-btn.active{
+  border-color:var(--sec-c);background:var(--sec-soft);color:var(--sec-ink);
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sec-c) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
+}
 .bg-swatch{
   width:22px;height:22px;border-radius:6px;
   border:1px solid var(--kfb);
@@ -311,33 +315,6 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   width:100%;resize:vertical;min-height:38px;border:1px solid var(--btnb);border-radius:8px;
   padding:7px 10px;font-size:12px;background:var(--field);
 }
-
-.color-pop{
-  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
-  padding:7px 8px;border-radius:9px;
-  background:var(--strip);border:1px solid var(--line);
-}
-.color-chip{
-  width:22px;height:22px;border-radius:6px;border:1px solid var(--kfb);
-  cursor:pointer;padding:0;background-clip:padding-box;
-}
-.color-chip.trans{
-  background-color:var(--chk2);
-  background-image:
-    linear-gradient(45deg,var(--chk1) 25%,transparent 25%),
-    linear-gradient(-45deg,var(--chk1) 25%,transparent 25%),
-    linear-gradient(45deg,transparent 75%,var(--chk1) 75%),
-    linear-gradient(-45deg,transparent 75%,var(--chk1) 75%);
-  background-size:8px 8px;
-  background-position:0 0,0 4px,4px -4px,-4px 0;
-}
-.color-chip.active{outline:2px solid var(--acc);outline-offset:1px}
-.color-act-btn{
-  height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--btnb);
-  background:linear-gradient(var(--key1),var(--key2));
-  font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
-}
-.color-act-btn.on{border-color:var(--acc);color:var(--acc);font-weight:500}
 
 /* 좁은 폰: 제목 장식을 줄여 공간 확보 */
 @media (max-width:479px){
@@ -488,7 +465,6 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
     <div class="card console-card">
       <div class="row-sec row-img" id="row-image">
         <div class="slot-grid" id="slots-image"></div>
-        <div id="bg-color-wrap"></div>
       </div>
       <div class="row-sec row-shp" id="row-shape">
         <div class="slot-grid" id="slots-shape"></div>
@@ -503,7 +479,6 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
 
 <input type="file" id="add-img-in" accept="image/*,application/pdf,.pdf" hidden>
 <input type="file" id="replace-img-in" accept="image/*,application/pdf,.pdf" hidden>
-<input type="color" id="bg-color-picker" value="#ffffff" hidden>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -554,7 +529,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 let W = 1080, H = 1440;
 let bgColor = 'transparent';
-let bgPanelOpen = false;
+let bgSelected = false;
 let eyedropTarget = null; // null | 'bg' | 'layer'
 let layers = [];
 let selId = null;
@@ -614,7 +589,6 @@ function applyPickedColor(target, hex){
   scheduleSave();
 }
 
-/* 출력 해상도와 무관하게 W:H 비율을 유지하며 디스플레이 박스에 최대 크기로 맞춤 */
 function fitCanvasDisplay(){
   const box = $('cbox');
   if (!box || !W || !H) return;
@@ -677,6 +651,7 @@ $('btn-redo').onclick = () => { if(!redoS.length)return; undoS.push(snap()); app
 function addLayer(l){
   pushUndo();
   layers.push(l);
+  bgSelected = false;
   selId = l.id;
   activeByType[l.type] = l.id;
   renderAll();
@@ -763,14 +738,6 @@ $('replace-img-in').onchange = function(){
   });
   this.value = '';
 };
-
-$('bg-color-picker').addEventListener('input', (e) => {
-  bgColor = e.target.value;
-  draw();
-  renderBgColorPanel();
-  syncAllKnobs();
-  scheduleSave();
-});
 
 function draw(){
   ctx.clearRect(0, 0, W, H);
@@ -929,7 +896,7 @@ function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent
       onClick();
       changed = true;
     }
-    if (changed) { draw(); renderMasterCtrl(); renderBgColorPanel(); }
+    if (changed) { draw(); renderMasterCtrl(); buildRow('image', 'slots-image', '사진'); }
     scheduleSave();
   };
   el.addEventListener('pointerup', endPress);
@@ -938,6 +905,7 @@ function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent
 }
 
 function getActiveLayer(){
+  if (bgSelected) return null;
   if (selId) {
     const found = layers.find(l => l.id === selId);
     if (found) return found;
@@ -984,11 +952,12 @@ function renderMasterCtrl(){
   const bar = $('master-ctrl');
   bar.innerHTML = '';
   const l = getActiveLayer();
+  const isBg = bgSelected || !l;
   const type = l ? l.type : 'image';
 
-  const isImg = type === 'image';
-  const isShp = type === 'shape';
-  const isTxt = type === 'text';
+  const isImg = !isBg && type === 'image';
+  const isShp = !isBg && type === 'shape';
+  const isTxt = !isBg && type === 'text';
 
   const isFitOn = () => !!(l && l.fitActive);
 
@@ -1147,21 +1116,23 @@ function renderMasterCtrl(){
     onReset: ()=>{ l.font = 'impact'; }
   };
 
-  const colorList = (isShp || isTxt) ? COLORS : BG_COLORS;
+  const isLayerColor = isShp || isTxt;
+  const colorList = isLayerColor ? COLORS : BG_COLORS;
+  const targetKind = isLayerColor ? 'layer' : 'bg';
   const knobColor = {
-    label: (isShp || isTxt) ? '색상' : '배경색',
+    label: isLayerColor ? '색상' : '배경색',
     enabled: true,
     title: '클릭: 색상 변경 / 위아래 드래그: 이동 / 0.7초 길게 누름: 스포이드',
-    getVal: ()=> Math.max(0, colorList.indexOf((isShp || isTxt) ? (l?.color||'#ffffff') : bgColor)),
-    getNorm: ()=> Math.max(0, colorList.indexOf((isShp || isTxt) ? (l?.color||'#ffffff') : bgColor))/Math.max(1,colorList.length-1),
+    getVal: ()=> Math.max(0, colorList.indexOf(isLayerColor ? (l?.color||'#ffffff') : bgColor)),
+    getNorm: ()=> Math.max(0, colorList.indexOf(isLayerColor ? (l?.color||'#ffffff') : bgColor))/Math.max(1,colorList.length-1),
     getText: ()=> {
-      const c = (isShp || isTxt) ? (l?.color||'#ffffff') : bgColor;
+      const c = isLayerColor ? (l?.color||'#ffffff') : bgColor;
       return COLOR_NAMES[c] || c;
     },
-    getAccent: ()=> (isShp || isTxt) ? (l?.color || '#ffffff') : bgColor,
-    getActive: ()=> (eyedropTarget === ((isShp || isTxt) ? 'layer' : 'bg')),
+    getAccent: ()=> isLayerColor ? (l?.color || '#ffffff') : bgColor,
+    getActive: ()=> (eyedropTarget === targetKind),
     onClick: ()=>{
-      if (isShp || isTxt) {
+      if (isLayerColor) {
         const i = COLORS.indexOf(l.color);
         l.color = COLORS[(i + 1) % COLORS.length];
       } else {
@@ -1170,7 +1141,7 @@ function renderMasterCtrl(){
       }
     },
     onStep: (d)=>{
-      if (isShp || isTxt) {
+      if (isLayerColor) {
         const i = Math.max(0, COLORS.indexOf(l.color));
         l.color = COLORS[clamp(i + d, 0, COLORS.length - 1)];
       } else {
@@ -1179,7 +1150,7 @@ function renderMasterCtrl(){
       }
     },
     onReset: ()=>{
-      startEyedrop((isShp || isTxt) ? 'layer' : 'bg');
+      startEyedrop(targetKind);
     }
   };
 
@@ -1189,56 +1160,11 @@ function renderMasterCtrl(){
   } else if (isTxt) {
     specs = [knobFit, knobSize, knobFont, knobColor, knobBorder, knobRot];
   } else {
-    specs = [knobFit, knobSize, knobBorder, knobRot, knobFlip, knobColor];
+    specs = [knobColor, knobFit, knobSize, knobBorder, knobRot, knobFlip];
   }
 
   const ordered = [...specs.filter(s=>s.enabled), ...specs.filter(s=>!s.enabled)];
   ordered.forEach(s => bar.appendChild(createKnob(s)));
-}
-
-function renderBgColorPanel(){
-  const wrap = $('bg-color-wrap');
-  if (!wrap) return;
-  wrap.innerHTML = '';
-  if (!bgPanelOpen) return;
-
-  const panel = document.createElement('div');
-  panel.className = 'color-pop';
-
-  BG_COLORS.forEach(c => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'color-chip' + (c === 'transparent' ? ' trans' : '') + (bgColor === c ? ' active' : '');
-    if (c !== 'transparent') chip.style.background = c;
-    chip.title = COLOR_NAMES[c] || c;
-    chip.onclick = () => {
-      pushUndo();
-      bgColor = c;
-      renderAll();
-      scheduleSave();
-    };
-    panel.appendChild(chip);
-  });
-
-  const pickBtn = document.createElement('button');
-  pickBtn.type = 'button';
-  pickBtn.className = 'color-act-btn';
-  pickBtn.textContent = '직접선택';
-  pickBtn.onclick = () => {
-    const inp = $('bg-color-picker');
-    inp.value = (bgColor && bgColor !== 'transparent' && /^#/.test(bgColor)) ? bgColor : '#ffffff';
-    inp.click();
-  };
-  panel.appendChild(pickBtn);
-
-  const eyeBtn = document.createElement('button');
-  eyeBtn.type = 'button';
-  eyeBtn.className = 'color-act-btn' + (eyedropTarget === 'bg' ? ' on' : '');
-  eyeBtn.textContent = '💧 스포이드';
-  eyeBtn.onclick = () => startEyedrop('bg');
-  panel.appendChild(eyeBtn);
-
-  wrap.appendChild(panel);
 }
 
 function buildRow(type, slotsId, label){
@@ -1259,20 +1185,20 @@ function buildRow(type, slotsId, label){
   if (type === 'image') {
     const bgBtn = document.createElement('button');
     bgBtn.type = 'button';
-    bgBtn.className = 'bg-slot-btn';
+    bgBtn.className = 'bg-slot-btn' + (bgSelected ? ' active' : '');
     const swStyle = bgColor !== 'transparent' ? `style="background:${bgColor};background-image:none"` : '';
     bgBtn.innerHTML = `<span class="bg-swatch" ${swStyle}></span><span>배경색</span>`;
-    bgBtn.title = '배경색 지정 패널 열기/닫기';
+    bgBtn.title = '클릭: 컨트롤박스에서 배경색·스포이드 조작';
     bgBtn.onclick = () => {
-      bgPanelOpen = !bgPanelOpen;
-      renderBgColorPanel();
+      bgSelected = true;
+      renderAll();
     };
     slots.appendChild(bgBtn);
   }
 
   items.forEach((l, n) => {
     const slot = document.createElement('div');
-    const isSel = l.id === selId;
+    const isSel = !bgSelected && l.id === selId;
     slot.className = 'slot' + (isSel ? ' active' : '') + (l.hide ? ' hidden' : '');
 
     const btn = document.createElement('button');
@@ -1289,6 +1215,7 @@ function buildRow(type, slotsId, label){
         holdT = null; held = true;
         pushUndo();
         l.hide = !l.hide;
+        bgSelected = false;
         activeByType[type] = l.id; selId = l.id;
         renderAll(); scheduleSave();
       }, 700);
@@ -1297,14 +1224,13 @@ function buildRow(type, slotsId, label){
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
     btn.onclick = () => {
       if (held) { held = false; return; }
+      bgSelected = false;
       activeByType[type] = l.id; selId = l.id; renderAll();
     };
 
     slot.appendChild(btn);
     slots.appendChild(slot);
   });
-
-  if (type === 'image') renderBgColorPanel();
 
   if (type === 'text') {
     const wrap = $('txt-edit-wrap');
@@ -1333,7 +1259,7 @@ function renderAll(){
 ['out-width','out-ratio'].forEach(id => $(id).addEventListener('change', () => { updateCanvasSize(true); renderAll(); scheduleSave(); }));
 $('btn-clear').onclick = () => {
   if (!confirm('모든 레이어를 초기화할까요?')) return;
-  pushUndo(); layers = []; selId = null; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; imgCache.clear(); setEyedropMode(null); renderAll(); scheduleSave();
+  pushUndo(); layers = []; selId = null; bgSelected = false; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; imgCache.clear(); setEyedropMode(null); renderAll(); scheduleSave();
 };
 
 let dragging = null;
@@ -1395,6 +1321,7 @@ canvas.addEventListener('pointerdown', e => {
   if (!l || l.hide) return;
   if (pointers.size === 2) { startPinch(l); return; }
   if (pointers.size > 2) return;
+  bgSelected = false;
   selId = l.id; activeByType[l.type] = l.id;
   const p = canvasPos(e.clientX, e.clientY);
   dragging = { l, dx: p.x - l.x, dy: p.y - l.y, moved: false };
