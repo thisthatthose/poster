@@ -1258,8 +1258,8 @@ function renderMasterCtrl(){
     specs = [knobFit, knobSize, knobBorder, knobRot, knobFlip];
   }
 
-  const ordered = [...specs.filter(s=>s.enabled), ...specs.filter(s=>!s.enabled)];
-  ordered.forEach(s => bar.appendChild(createKnob(s)));
+  const activeSpecs = specs.filter(s => s.enabled);
+  activeSpecs.forEach(s => bar.appendChild(createKnob(s)));
 }
 
 function buildRow(type, slotsId, label){
