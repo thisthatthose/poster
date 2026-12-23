@@ -316,34 +316,55 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   padding:7px 10px;font-size:12px;background:var(--field);
 }
 
-/* 앨범 / 파일 선택 팝업 (카메라 제외) */
+/* 전체 레이아웃과 통일된 파일 / 앨범 선택 모달 */
 .pick-modal{
   position:fixed;inset:0;z-index:100;
   display:none;align-items:center;justify-content:center;
   background:rgba(10,13,17,.62);
+  backdrop-filter:blur(6px);
   padding:16px;
 }
 .pick-modal.open{display:flex}
 .pick-box{
-  width:min(300px,100%);
-  background:var(--pan);border:1px solid var(--line);border-radius:14px;
-  padding:14px;display:flex;flex-direction:column;gap:10px;
-  box-shadow:0 16px 36px rgba(0,0,0,.45);
+  position:relative;overflow:hidden;
+  width:min(340px,100%);
+  background:linear-gradient(var(--pan),var(--pan2));
+  border:1px solid var(--line);border-radius:14px;
+  padding:14px 12px 12px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--card-sh),0 18px 40px rgba(0,0,0,.45);
 }
-.pick-title{font-size:13px;font-weight:500;color:var(--ink);text-align:center}
-.pick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick-box::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#4f6bff 0 33%,#10b981 33% 66%,#ec4899 66%);
+}
+.pick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 0}
+.pick-title{font-size:13px;font-weight:500;color:var(--ink);letter-spacing:-0.015em}
+.pick-sub{font-size:10.5px;color:var(--sub)}
+.pick-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  padding:7px;border-radius:11px;
+  background:linear-gradient(var(--plate2),var(--plate1));
+  border:1px solid var(--line);
+}
 .pick-btn{
-  height:48px;border-radius:10px;border:1px solid var(--btnb);
+  min-height:76px;padding:10px 8px;border-radius:9px;border:1.5px solid var(--btnb);
   background:linear-gradient(var(--key1),var(--key2));color:var(--ink);
-  font-size:13px;font-weight:400;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;gap:6px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
+  transition:border-color .15s ease,transform .08s ease,background .15s ease;
 }
-.pick-btn:hover{border-color:var(--acc)}
+.pick-btn:hover{border-color:var(--acc);background:linear-gradient(var(--keyh1),var(--keyh2))}
+.pick-btn:active{transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.22)}
+.pick-btn .ic{font-size:18px;line-height:1}
+.pick-btn .lbl{font-size:12px;font-weight:500;line-height:1.15}
+.pick-btn .hint{font-size:9.5px;color:var(--sub);line-height:1.15}
 .pick-cancel{
-  height:34px;border-radius:8px;border:1px solid var(--line);
-  background:transparent;color:var(--sub);font-size:12px;cursor:pointer;
+  height:36px;border-radius:9px;border:1px solid var(--line);
+  background:linear-gradient(var(--key1),var(--key2));color:var(--sub);
+  font-size:12px;cursor:pointer;
+  box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--keysh);
 }
+.pick-cancel:hover{color:var(--ink);border-color:var(--btnb)}
 
 @media (max-width:479px){
   h1{font-size:13px;gap:0}
@@ -503,23 +524,34 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   </section>
 </main>
 
-<!-- 앨범 / 파일 선택 팝업 -->
+<!-- 파일 / 앨범 선택 팝업 (전체 레이아웃과 통일된 키캡 스타일) -->
 <div class="pick-modal" id="pick-modal" role="dialog" aria-modal="true" aria-label="불러오기 방식 선택">
   <div class="pick-box">
-    <div class="pick-title" id="pick-title">불러오기</div>
+    <div class="pick-head">
+      <div class="pick-title" id="pick-title">불러오기</div>
+      <div class="pick-sub">카메라 미사용</div>
+    </div>
     <div class="pick-actions">
-      <button type="button" class="pick-btn" id="pick-album">🖼 앨범</button>
-      <button type="button" class="pick-btn" id="pick-file">📁 파일</button>
+      <button type="button" class="pick-btn" id="pick-file">
+        <span class="ic">📁</span>
+        <span class="lbl">파일</span>
+        <span class="hint">PDF · 이미지</span>
+      </button>
+      <button type="button" class="pick-btn" id="pick-album">
+        <span class="ic">🖼</span>
+        <span class="lbl">앨범</span>
+        <span class="hint">사진 보관함</span>
+      </button>
     </div>
     <button type="button" class="pick-cancel" id="pick-cancel">취소</button>
   </div>
 </div>
 
-<!-- 앨범 전용 / 파일 전용 input (capture 없음) -->
-<input type="file" id="add-album-in" accept="image/*" hidden>
+<!-- 파일 전용 / 앨범 전용 input (capture 없음) -->
 <input type="file" id="add-file-in" accept="application/pdf,.pdf,image/*" hidden>
-<input type="file" id="replace-album-in" accept="image/*" hidden>
+<input type="file" id="add-album-in" accept="image/*" hidden>
 <input type="file" id="replace-file-in" accept="application/pdf,.pdf,image/*" hidden>
+<input type="file" id="replace-album-in" accept="image/*" hidden>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -568,12 +600,12 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 let W = 1080, H = 1440;
 let bgColor = 'transparent';
-let eyedropTarget = null; // null | 'bg' | 'layer'
+let eyedropTarget = null;
 let layers = [];
 let selId = null;
 let activeByType = { image: null, shape: null, text: null };
 let replaceTargetId = null;
-let pickMode = 'add'; // 'add' | 'replace'
+let pickMode = 'add';
 let uid = 1;
 const undoS = [], redoS = [];
 const imgCache = new Map();
@@ -586,19 +618,22 @@ function openPickModal(mode){
 function closePickModal(){
   $('pick-modal').classList.remove('open');
 }
-$('pick-album').onclick = () => {
-  closePickModal();
-  if (pickMode === 'replace') $('replace-album-in').click();
-  else $('add-album-in').click();
-};
 $('pick-file').onclick = () => {
   closePickModal();
   if (pickMode === 'replace') $('replace-file-in').click();
   else $('add-file-in').click();
 };
+$('pick-album').onclick = () => {
+  closePickModal();
+  if (pickMode === 'replace') $('replace-album-in').click();
+  else $('add-album-in').click();
+};
 $('pick-cancel').onclick = closePickModal;
 $('pick-modal').addEventListener('click', (e) => {
   if (e.target === $('pick-modal')) closePickModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('pick-modal').classList.contains('open')) closePickModal();
 });
 
 function rgbToHex(r, g, b){
@@ -799,10 +834,10 @@ function handleReplaceInputChange(){
   this.value = '';
 }
 
-$('add-album-in').onchange = handleAddInputChange;
 $('add-file-in').onchange = handleAddInputChange;
-$('replace-album-in').onchange = handleReplaceInputChange;
+$('add-album-in').onchange = handleAddInputChange;
 $('replace-file-in').onchange = handleReplaceInputChange;
+$('replace-album-in').onchange = handleReplaceInputChange;
 
 function drawShapePath(l, sz){
   ctx.beginPath();
@@ -854,12 +889,10 @@ function draw(){
       ctx.lineJoin = 'round';
 
       if (l.hl) {
-        // 형광펜: 오브젝트를 덮지 않고 선명하게 부각(외곽 글로우 + 고채도 스트로크 + 내부 하이라이트)
         const hlThick = Math.max(18, baseThick * 1.45);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = Math.max(0.75, l.opacity ?? 0.9);
 
-        // 1단계: 외곽 네온 글로우로 오브젝트 강조
         ctx.save();
         ctx.shadowColor = l.color;
         ctx.shadowBlur = Math.max(20, hlThick * 1.25);
@@ -876,7 +909,6 @@ function draw(){
         }
         ctx.restore();
 
-        // 2단계: 선명한 고채도 본체 라인
         ctx.save();
         ctx.shadowColor = 'transparent';
         ctx.lineWidth = Math.max(10, hlThick * 0.62);
@@ -885,7 +917,6 @@ function draw(){
         ctx.stroke();
         ctx.restore();
 
-        // 3단계: 중심 하이라이트 코어 (또렷한 대비 형성)
         ctx.save();
         ctx.strokeStyle = 'rgba(255,255,255,0.82)';
         ctx.lineWidth = Math.max(2.5, hlThick * 0.16);
