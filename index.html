@@ -265,21 +265,8 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
 .add-slot-btn .ic{font-size:17px;line-height:1;font-weight:300}
 .add-slot-btn:hover{filter:brightness(1.06)}
 
-.bg-slot-btn{
-  position:relative;width:100%;aspect-ratio:1 / 0.92;min-height:60px;max-height:74px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  border-radius:9px;border:1.5px solid var(--line);
-  background:linear-gradient(var(--key1),var(--key2));
-  color:var(--ink);font-size:10.5px;font-weight:400;cursor:pointer;
-  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
-}
-.bg-slot-btn:hover{border-color:var(--sec-c)}
-.bg-slot-btn.active{
-  border-color:var(--sec-c);background:var(--sec-soft);color:var(--sec-ink);
-  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sec-c) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
-}
 .bg-swatch{
-  width:22px;height:22px;border-radius:6px;
+  width:20px;height:20px;border-radius:5px;
   border:1px solid var(--kfb);
   background-color:var(--chk2);
   background-image:
@@ -1114,6 +1101,16 @@ function renderMasterCtrl(){
     l.fitActive = false;
   };
 
+  // 컨트롤박스 맨 좌측: 배경색 (클릭 시 스포이드 모드)
+  const bgBtn = document.createElement('button');
+  bgBtn.type = 'button';
+  bgBtn.className = 'knob' + (eyedropTarget === 'bg' ? ' is-on' : '');
+  const swStyle = bgColor !== 'transparent' ? `style="background:${bgColor};background-image:none"` : '';
+  bgBtn.innerHTML = `<span class="knob-lbl">배경색</span><span class="bg-swatch" ${swStyle}></span><span class="knob-val">${bgColor !== 'transparent' ? bgColor : '투명'}</span>`;
+  bgBtn.title = '클릭: 스포이드로 배경색 지정';
+  bgBtn.onclick = () => startEyedrop('bg');
+  bar.appendChild(bgBtn);
+
   const knobFit = {
     label:'FIT', enabled: !!l,
     getVal: ()=> isFitOn() ? 1 : 0,
@@ -1218,7 +1215,7 @@ function renderMasterCtrl(){
   };
 
   const knobFill = {
-    label:'채움', enabled: !!l && isShp && l.shape !== 'line',
+    label:'채움', enabled: false,
     getVal: ()=> l?.fill?1:0,
     getNorm: ()=> l?.fill?1:0,
     getText: ()=> l?.fill?'ON':'OFF',
@@ -1256,9 +1253,9 @@ function renderMasterCtrl(){
   if (isShp) {
     specs = [knobFit, knobSize, knobShape, knobHl, knobColor, knobFill];
   } else if (isTxt) {
-    specs = [knobFit, knobSize, knobFont, knobColor, knobBorder, knobRot];
+    specs = [knobFit, knobSize, knobFont, knobColor, knobBorder];
   } else {
-    specs = [knobFit, knobSize, knobBorder, knobRot, knobFlip, knobColor];
+    specs = [knobFit, knobSize, knobBorder, knobRot, knobFlip];
   }
 
   const ordered = [...specs.filter(s=>s.enabled), ...specs.filter(s=>!s.enabled)];
@@ -1279,17 +1276,6 @@ function buildRow(type, slotsId, label){
   addBtn.innerHTML = type === 'image' ? `<span class="ic">＋</span><span>사진·PDF</span>` : `<span class="ic">＋</span><span>${label}</span>`;
   addBtn.onclick = () => triggerAdd(type);
   slots.appendChild(addBtn);
-
-  if (type === 'image') {
-    const bgBtn = document.createElement('button');
-    bgBtn.type = 'button';
-    bgBtn.className = 'bg-slot-btn' + (eyedropTarget === 'bg' ? ' active' : '');
-    const swStyle = bgColor !== 'transparent' ? `style="background:${bgColor};background-image:none"` : '';
-    bgBtn.innerHTML = `<span class="bg-swatch" ${swStyle}></span><span>배경색</span>`;
-    bgBtn.title = '클릭: 스포이드로 배경색 지정';
-    bgBtn.onclick = () => startEyedrop('bg');
-    slots.appendChild(bgBtn);
-  }
 
   items.forEach((l, n) => {
     const slot = document.createElement('div');
