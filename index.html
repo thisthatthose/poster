@@ -524,7 +524,7 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   </section>
 </main>
 
-<!-- 파일 / 앨범 선택 팝업 (전체 레이아웃과 통일된 키캡 스타일) -->
+<!-- 파일 / 앨범 선택 팝업 -->
 <div class="pick-modal" id="pick-modal" role="dialog" aria-modal="true" aria-label="불러오기 방식 선택">
   <div class="pick-box">
     <div class="pick-head">
@@ -889,40 +889,24 @@ function draw(){
       ctx.lineJoin = 'round';
 
       if (l.hl) {
-        const hlThick = Math.max(18, baseThick * 1.45);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = Math.max(0.75, l.opacity ?? 0.9);
-
+        const hlThick = Math.max(24, baseThick * 2.2);
         ctx.save();
-        ctx.shadowColor = l.color;
-        ctx.shadowBlur = Math.max(20, hlThick * 1.25);
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = Math.min(0.95, Math.max(0.75, l.opacity ?? 0.9));
+        ctx.strokeStyle = l.color;
+        ctx.fillStyle = l.color;
         ctx.lineWidth = hlThick;
+        ctx.lineCap = 'butt';
+        ctx.lineJoin = 'round';
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = 'transparent';
+
         drawShapePath(l, sz);
         if (filled && l.shape !== 'line') {
-          ctx.strokeStyle = l.color;
-          ctx.stroke();
-          ctx.fillStyle = l.color;
-          ctx.globalAlpha = 0.22;
           ctx.fill();
         } else {
           ctx.stroke();
         }
-        ctx.restore();
-
-        ctx.save();
-        ctx.shadowColor = 'transparent';
-        ctx.lineWidth = Math.max(10, hlThick * 0.62);
-        ctx.globalAlpha = 0.95;
-        drawShapePath(l, sz);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255,255,255,0.82)';
-        ctx.lineWidth = Math.max(2.5, hlThick * 0.16);
-        ctx.globalAlpha = 0.9;
-        drawShapePath(l, sz);
-        ctx.stroke();
         ctx.restore();
       } else {
         drawShapePath(l, sz);
@@ -1220,7 +1204,7 @@ function renderMasterCtrl(){
   const setHl = (on) => {
     if (!!l.hl === on) return;
     l.hl = on;
-    if (on) { l.color = '#fff200'; l.opacity = 0.92; } else { l.opacity = 1; }
+    if (on) { l.color = '#fff200'; l.opacity = 0.9; } else { l.opacity = 1; }
   };
   const knobHl = {
     label:'형광펜', enabled: !!l && isShp,
