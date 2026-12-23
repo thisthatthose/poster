@@ -112,6 +112,16 @@ main{
   color:#5eead4;font-size:15px;font-weight:500;
   pointer-events:none;
 }
+.eyedrop-badge{
+  position:absolute;top:10px;right:10px;z-index:10;
+  display:none;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:999px;
+  background:rgba(13,25,23,.9);border:1px solid #5eead4;
+  color:#6df5cf;font-size:11px;font-weight:500;
+  box-shadow:0 4px 12px rgba(0,0,0,.45);
+  cursor:pointer;
+}
+.eyedrop-badge.on{display:inline-flex}
 .cbox{
   position:relative;width:100%;height:100%;
   min-width:0;min-height:0;overflow:hidden;
@@ -134,6 +144,7 @@ canvas{
   box-shadow:0 0 0 1px #000,0 12px 28px rgba(0,0,0,.65);
 }
 canvas:active{cursor:grabbing}
+canvas.eyedrop-cursor{cursor:crosshair !important}
 
 .side-panel{
   display:flex;flex-direction:column;gap:10px;min-width:0;
@@ -254,6 +265,28 @@ canvas:active{cursor:grabbing}
 .add-slot-btn .ic{font-size:17px;line-height:1;font-weight:300}
 .add-slot-btn:hover{filter:brightness(1.06)}
 
+.bg-slot-btn{
+  position:relative;width:100%;aspect-ratio:1 / 0.92;min-height:60px;max-height:74px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border-radius:9px;border:1.5px solid var(--line);
+  background:linear-gradient(var(--key1),var(--key2));
+  color:var(--ink);font-size:10.5px;font-weight:400;cursor:pointer;
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
+}
+.bg-slot-btn:hover{border-color:var(--sec-c)}
+.bg-swatch{
+  width:22px;height:22px;border-radius:6px;
+  border:1px solid var(--kfb);
+  background-color:var(--chk2);
+  background-image:
+    linear-gradient(45deg,var(--chk1) 25%,transparent 25%),
+    linear-gradient(-45deg,var(--chk1) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,var(--chk1) 75%),
+    linear-gradient(-45deg,transparent 75%,var(--chk1) 75%);
+  background-size:8px 8px;
+  background-position:0 0,0 4px,4px -4px,-4px 0;
+}
+
 .slot{width:100%;display:flex;flex-direction:column;gap:3px}
 .slot-btn{
   position:relative;width:100%;aspect-ratio:1 / 0.92;min-height:60px;max-height:74px;
@@ -278,6 +311,33 @@ canvas:active{cursor:grabbing}
   width:100%;resize:vertical;min-height:38px;border:1px solid var(--btnb);border-radius:8px;
   padding:7px 10px;font-size:12px;background:var(--field);
 }
+
+.color-pop{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:7px 8px;border-radius:9px;
+  background:var(--strip);border:1px solid var(--line);
+}
+.color-chip{
+  width:22px;height:22px;border-radius:6px;border:1px solid var(--kfb);
+  cursor:pointer;padding:0;background-clip:padding-box;
+}
+.color-chip.trans{
+  background-color:var(--chk2);
+  background-image:
+    linear-gradient(45deg,var(--chk1) 25%,transparent 25%),
+    linear-gradient(-45deg,var(--chk1) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,var(--chk1) 75%),
+    linear-gradient(-45deg,transparent 75%,var(--chk1) 75%);
+  background-size:8px 8px;
+  background-position:0 0,0 4px,4px -4px,-4px 0;
+}
+.color-chip.active{outline:2px solid var(--acc);outline-offset:1px}
+.color-act-btn{
+  height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--btnb);
+  background:linear-gradient(var(--key1),var(--key2));
+  font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+}
+.color-act-btn.on{border-color:var(--acc);color:var(--acc);font-weight:500}
 
 /* 좁은 폰: 제목 장식을 줄여 공간 확보 */
 @media (max-width:479px){
@@ -312,7 +372,6 @@ canvas:active{cursor:grabbing}
 
 /* 세로모드 */
 @media (orientation: portrait), (max-width: 719px) {
-  /* 세로모드: 제목 옆 한 줄에 출력 크기 / 해상도 / 비율 */
   .bar{padding:8px 8px;gap:6px}
   .out{flex:0 1 auto;height:34px;padding:0 3px;gap:4px}
   .out-lbl{display:none}
@@ -322,9 +381,6 @@ canvas:active{cursor:grabbing}
   #out-width{width:64px;flex:none}
   #out-ratio{width:88px;flex:0 1 88px}
 
-  /* 세로모드: 디스플레이 + 컨트롤박스를 카드 하나로 묶음.
-     디스플레이는 기존(6.5)보다 컨트롤박스(3.5)의 절반(1.75)만큼 줄여 4.75 : 5.25.
-     비율을 바꾸려면 아래 grid-template-rows 숫자만 수정. 컨트롤 영역은 내부 스크롤. */
   main{
     display:grid;
     grid-template-columns:minmax(0,1fr);
@@ -339,7 +395,6 @@ canvas:active{cursor:grabbing}
     border:1px solid var(--line);border-radius:14px;
     box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--card-sh),0 8px 20px var(--amb);
   }
-  /* 안쪽 카드는 테두리/배경 제거 → 하나의 카드처럼 보이게 */
   .stage-mon,
   .side-panel > .card{
     background:none;border:0;box-shadow:none;border-radius:0;
@@ -411,6 +466,7 @@ canvas:active{cursor:grabbing}
 <main>
   <section class="card stage-mon">
     <div class="mon">
+      <button type="button" class="eyedrop-badge" id="eyedrop-badge" title="스포이드 모드 종료">💧 스포이드 모드 (클릭으로 취소)</button>
       <div class="cbox" id="cbox"><canvas id="canvas"></canvas></div>
     </div>
   </section>
@@ -432,6 +488,7 @@ canvas:active{cursor:grabbing}
     <div class="card console-card">
       <div class="row-sec row-img" id="row-image">
         <div class="slot-grid" id="slots-image"></div>
+        <div id="bg-color-wrap"></div>
       </div>
       <div class="row-sec row-shp" id="row-shape">
         <div class="slot-grid" id="slots-shape"></div>
@@ -446,6 +503,7 @@ canvas:active{cursor:grabbing}
 
 <input type="file" id="add-img-in" accept="image/*,application/pdf,.pdf" hidden>
 <input type="file" id="replace-img-in" accept="image/*,application/pdf,.pdf" hidden>
+<input type="color" id="bg-color-picker" value="#ffffff" hidden>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -479,7 +537,9 @@ const SHAPES = [
   { id:'circle', name:'원' }
 ];
 const COLORS = ['#ffffff','#111111','#00aeef','#ec008c','#fff200','#14b8a6','#ef4444','#f59e0b'];
+const BG_COLORS = ['transparent', ...COLORS];
 const COLOR_NAMES = {
+  transparent:'투명',
   '#ffffff':'흰색','#111111':'검정','#00aeef':'시안','#ec008c':'핑크',
   '#fff200':'노랑','#14b8a6':'민트','#ef4444':'빨강','#f59e0b':'주황'
 };
@@ -494,6 +554,8 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 let W = 1080, H = 1440;
 let bgColor = 'transparent';
+let bgPanelOpen = false;
+let eyedropTarget = null; // null | 'bg' | 'layer'
 let layers = [];
 let selId = null;
 let activeByType = { image: null, shape: null, text: null };
@@ -501,6 +563,56 @@ let replaceTargetId = null;
 let uid = 1;
 const undoS = [], redoS = [];
 const imgCache = new Map();
+
+function rgbToHex(r, g, b){
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function setEyedropMode(target){
+  eyedropTarget = target;
+  const active = !!eyedropTarget;
+  canvas.classList.toggle('eyedrop-cursor', active);
+  $('eyedrop-badge').classList.toggle('on', active);
+  if (active) {
+    $('eyedrop-badge').textContent = target === 'bg' ? '💧 배경 스포이드 (클릭으로 취소)' : '💧 색상 스포이드 (클릭으로 취소)';
+  }
+}
+
+$('eyedrop-badge').onclick = () => {
+  setEyedropMode(null);
+  renderAll();
+};
+
+function startEyedrop(target){
+  if (eyedropTarget === target) {
+    setEyedropMode(null);
+    renderAll();
+    return;
+  }
+  if (window.EyeDropper) {
+    const ed = new EyeDropper();
+    ed.open().then(res => {
+      if (res && res.sRGBHex) applyPickedColor(target, res.sRGBHex.toLowerCase());
+    }).catch(() => {});
+    return;
+  }
+  setEyedropMode(target);
+  renderAll();
+}
+
+function applyPickedColor(target, hex){
+  pushUndo();
+  if (target === 'bg') {
+    bgColor = hex;
+  } else {
+    const l = getActiveLayer();
+    if (l && (l.type === 'shape' || l.type === 'text')) l.color = hex;
+    else bgColor = hex;
+  }
+  setEyedropMode(null);
+  renderAll();
+  scheduleSave();
+}
 
 /* 출력 해상도와 무관하게 W:H 비율을 유지하며 디스플레이 박스에 최대 크기로 맞춤 */
 function fitCanvasDisplay(){
@@ -652,6 +764,14 @@ $('replace-img-in').onchange = function(){
   this.value = '';
 };
 
+$('bg-color-picker').addEventListener('input', (e) => {
+  bgColor = e.target.value;
+  draw();
+  renderBgColorPanel();
+  syncAllKnobs();
+  scheduleSave();
+});
+
 function draw(){
   ctx.clearRect(0, 0, W, H);
   if (bgColor && bgColor !== 'transparent') {
@@ -724,10 +844,10 @@ function syncAllKnobs(){
   document.querySelectorAll('#master-ctrl .knob').forEach(k => { if (k._sync) k._sync(); });
 }
 
-function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getActive, onDrag, onStep, onClick, onReset }){
+function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent, getActive, onDrag, onStep, onClick, onReset }){
   const el = document.createElement('div');
   el.className = 'knob' + (enabled ? '' : ' disabled');
-  el.title = enabled ? `${label} (클릭: 단계 변경 / 위아래 드래그: 조절 / 0.6초 길게 누름: 초기화)` : `${label} (현재 레이어에서 미사용)`;
+  el.title = enabled ? (title || `${label} (클릭: 단계 변경 / 위아래 드래그: 조절 / 0.7초 길게 누름: 초기화)`) : `${label} (현재 레이어에서 미사용)`;
   el.innerHTML = `<span class="knob-lbl">${label}</span><div class="knob-face"><div class="knob-cap"><i></i></div></div><span class="knob-val"></span>`;
   const cap = el.querySelector('.knob-cap'), valEl = el.querySelector('.knob-val');
   const ind = el.querySelector('.knob-cap i');
@@ -740,7 +860,7 @@ function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getAc
     if (enabled && getAccent) {
       const ac = getAccent();
       if (ac) {
-        ind.style.background = ac;
+        ind.style.background = ac === 'transparent' ? 'var(--acc)' : ac;
         ind.style.boxShadow = (ac === '#ffffff' || ac === '#fff200') ? '0 0 2px rgba(0,0,0,.6)' : 'none';
       }
     }
@@ -752,7 +872,6 @@ function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getAc
   let st = null;
   let holdTimer = null;
   const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
-  /* 드래그 중에는 노브 요소를 다시 만들지 않고(포인터 캡처 유지) 모든 노브 표시만 갱신 */
   const refresh = () => { syncAllKnobs(); draw(); };
 
   el.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -772,22 +891,21 @@ function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getAc
           refresh();
           scheduleSave();
         }
-      }, 600);
+      }, 700);
     }
   });
 
   el.addEventListener('pointermove', (e) => {
     if (!st || st.id !== e.pointerId || st.resetDone) return;
     if (!onDrag && !onStep) return;
-    const dy = st.y - e.clientY;           /* 위로 드래그 = 양수 */
+    const dy = st.y - e.clientY;
     if (!st.moved) {
-      if (Math.abs(dy) <= 4) return;       /* 클릭과 구분하는 최소 이동량 */
+      if (Math.abs(dy) <= 4) return;
       clearHold();
       st.moved = true;
       pushUndo();
     }
     if (onDrag) {
-      /* 이미 드래그가 시작된 뒤에는 시작점 근처로 돌아와도 값이 따라오도록 항상 반영 */
       onDrag(dy, st.startVal);
     } else {
       const n = Math.trunc((st.stepY - e.clientY) / KNOB_STEP_PX);
@@ -811,7 +929,7 @@ function createKnob({ label, enabled, getVal, getText, getNorm, getAccent, getAc
       onClick();
       changed = true;
     }
-    if (changed) { draw(); renderMasterCtrl(); }   /* 활성/비활성 노브 구성까지 새로 반영 */
+    if (changed) { draw(); renderMasterCtrl(); renderBgColorPanel(); }
     scheduleSave();
   };
   el.addEventListener('pointerup', endPress);
@@ -1007,7 +1125,6 @@ function renderMasterCtrl(){
     onReset: ()=>{ l.hl = false; l.opacity = 1; }
   };
 
-  /* 도형 채움: 윤곽선 ↔ 채운 모양 (선 모양에는 적용 안 됨) */
   const knobFill = {
     label:'채움', enabled: !!l && isShp && l.shape !== 'line',
     getVal: ()=> l?.fill?1:0,
@@ -1030,15 +1147,40 @@ function renderMasterCtrl(){
     onReset: ()=>{ l.font = 'impact'; }
   };
 
+  const colorList = (isShp || isTxt) ? COLORS : BG_COLORS;
   const knobColor = {
-    label:'색상', enabled: !!l && (isShp || isTxt),
-    getVal: ()=> Math.max(0, COLORS.indexOf(l?.color||'#ffffff')),
-    getNorm: ()=> Math.max(0, COLORS.indexOf(l?.color||'#ffffff'))/Math.max(1,COLORS.length-1),
-    getText: ()=> COLOR_NAMES[l?.color] || '색상',
-    getAccent: ()=> l?.color || '#ffffff',
-    onClick: ()=>{ const i=COLORS.indexOf(l.color); l.color=COLORS[(i+1)%COLORS.length]; },
-    onStep: (d)=>{ const i=Math.max(0, COLORS.indexOf(l.color)); l.color=COLORS[clamp(i+d,0,COLORS.length-1)]; },
-    onReset: ()=>{ l.color = isShp ? '#14b8a6' : '#ffffff'; }
+    label: (isShp || isTxt) ? '색상' : '배경색',
+    enabled: true,
+    title: '클릭: 색상 변경 / 위아래 드래그: 이동 / 0.7초 길게 누름: 스포이드',
+    getVal: ()=> Math.max(0, colorList.indexOf((isShp || isTxt) ? (l?.color||'#ffffff') : bgColor)),
+    getNorm: ()=> Math.max(0, colorList.indexOf((isShp || isTxt) ? (l?.color||'#ffffff') : bgColor))/Math.max(1,colorList.length-1),
+    getText: ()=> {
+      const c = (isShp || isTxt) ? (l?.color||'#ffffff') : bgColor;
+      return COLOR_NAMES[c] || c;
+    },
+    getAccent: ()=> (isShp || isTxt) ? (l?.color || '#ffffff') : bgColor,
+    getActive: ()=> (eyedropTarget === ((isShp || isTxt) ? 'layer' : 'bg')),
+    onClick: ()=>{
+      if (isShp || isTxt) {
+        const i = COLORS.indexOf(l.color);
+        l.color = COLORS[(i + 1) % COLORS.length];
+      } else {
+        const i = BG_COLORS.indexOf(bgColor);
+        bgColor = BG_COLORS[(i + 1) % BG_COLORS.length];
+      }
+    },
+    onStep: (d)=>{
+      if (isShp || isTxt) {
+        const i = Math.max(0, COLORS.indexOf(l.color));
+        l.color = COLORS[clamp(i + d, 0, COLORS.length - 1)];
+      } else {
+        const i = Math.max(0, BG_COLORS.indexOf(bgColor));
+        bgColor = BG_COLORS[clamp(i + d, 0, BG_COLORS.length - 1)];
+      }
+    },
+    onReset: ()=>{
+      startEyedrop((isShp || isTxt) ? 'layer' : 'bg');
+    }
   };
 
   let specs;
@@ -1052,6 +1194,51 @@ function renderMasterCtrl(){
 
   const ordered = [...specs.filter(s=>s.enabled), ...specs.filter(s=>!s.enabled)];
   ordered.forEach(s => bar.appendChild(createKnob(s)));
+}
+
+function renderBgColorPanel(){
+  const wrap = $('bg-color-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  if (!bgPanelOpen) return;
+
+  const panel = document.createElement('div');
+  panel.className = 'color-pop';
+
+  BG_COLORS.forEach(c => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'color-chip' + (c === 'transparent' ? ' trans' : '') + (bgColor === c ? ' active' : '');
+    if (c !== 'transparent') chip.style.background = c;
+    chip.title = COLOR_NAMES[c] || c;
+    chip.onclick = () => {
+      pushUndo();
+      bgColor = c;
+      renderAll();
+      scheduleSave();
+    };
+    panel.appendChild(chip);
+  });
+
+  const pickBtn = document.createElement('button');
+  pickBtn.type = 'button';
+  pickBtn.className = 'color-act-btn';
+  pickBtn.textContent = '직접선택';
+  pickBtn.onclick = () => {
+    const inp = $('bg-color-picker');
+    inp.value = (bgColor && bgColor !== 'transparent' && /^#/.test(bgColor)) ? bgColor : '#ffffff';
+    inp.click();
+  };
+  panel.appendChild(pickBtn);
+
+  const eyeBtn = document.createElement('button');
+  eyeBtn.type = 'button';
+  eyeBtn.className = 'color-act-btn' + (eyedropTarget === 'bg' ? ' on' : '');
+  eyeBtn.textContent = '💧 스포이드';
+  eyeBtn.onclick = () => startEyedrop('bg');
+  panel.appendChild(eyeBtn);
+
+  wrap.appendChild(panel);
 }
 
 function buildRow(type, slotsId, label){
@@ -1068,6 +1255,20 @@ function buildRow(type, slotsId, label){
   addBtn.innerHTML = type === 'image' ? `<span class="ic">＋</span><span>사진·PDF</span>` : `<span class="ic">＋</span><span>${label}</span>`;
   addBtn.onclick = () => triggerAdd(type);
   slots.appendChild(addBtn);
+
+  if (type === 'image') {
+    const bgBtn = document.createElement('button');
+    bgBtn.type = 'button';
+    bgBtn.className = 'bg-slot-btn';
+    const swStyle = bgColor !== 'transparent' ? `style="background:${bgColor};background-image:none"` : '';
+    bgBtn.innerHTML = `<span class="bg-swatch" ${swStyle}></span><span>배경색</span>`;
+    bgBtn.title = '배경색 지정 패널 열기/닫기';
+    bgBtn.onclick = () => {
+      bgPanelOpen = !bgPanelOpen;
+      renderBgColorPanel();
+    };
+    slots.appendChild(bgBtn);
+  }
 
   items.forEach((l, n) => {
     const slot = document.createElement('div');
@@ -1103,6 +1304,8 @@ function buildRow(type, slotsId, label){
     slots.appendChild(slot);
   });
 
+  if (type === 'image') renderBgColorPanel();
+
   if (type === 'text') {
     const wrap = $('txt-edit-wrap');
     wrap.innerHTML = '';
@@ -1130,7 +1333,7 @@ function renderAll(){
 ['out-width','out-ratio'].forEach(id => $(id).addEventListener('change', () => { updateCanvasSize(true); renderAll(); scheduleSave(); }));
 $('btn-clear').onclick = () => {
   if (!confirm('모든 레이어를 초기화할까요?')) return;
-  pushUndo(); layers = []; selId = null; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; imgCache.clear(); renderAll(); scheduleSave();
+  pushUndo(); layers = []; selId = null; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; imgCache.clear(); setEyedropMode(null); renderAll(); scheduleSave();
 };
 
 let dragging = null;
@@ -1139,7 +1342,6 @@ function canvasPos(cx, cy){
   return { x: (cx - r.left) * (W / r.width), y: (cy - r.top) * (H / r.height) };
 }
 
-/* 핀치 투 줌: 두 손가락으로 선택된 레이어 확대/축소 (두 손가락 중심 이동도 따라감) */
 const pointers = new Map();
 let pinch = null;
 function scaleRange(l){
@@ -1169,7 +1371,6 @@ function endPinchIfNeeded(){
   pinch = null;
   renderAll();
   scheduleSave();
-  /* 한 손가락이 남아 있으면 점프 없이 이어서 드래그 */
   if (pointers.size === 1) {
     const rest = Array.from(pointers.values())[0];
     const p = canvasPos(rest.x, rest.y);
@@ -1178,6 +1379,16 @@ function endPinchIfNeeded(){
 }
 
 canvas.addEventListener('pointerdown', e => {
+  if (eyedropTarget) {
+    e.preventDefault();
+    const p = canvasPos(e.clientX, e.clientY);
+    const px = clamp(Math.floor(p.x), 0, W - 1);
+    const py = clamp(Math.floor(p.y), 0, H - 1);
+    const d = ctx.getImageData(px, py, 1, 1).data;
+    const hex = d[3] === 0 ? 'transparent' : rgbToHex(d[0], d[1], d[2]);
+    applyPickedColor(eyedropTarget, hex);
+    return;
+  }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   canvas.setPointerCapture(e.pointerId);
   const l = getActiveLayer();
@@ -1217,7 +1428,6 @@ function endPointer(e){
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 
-/* 데스크톱: 트랙패드 핀치(Ctrl+휠)·마우스 휠로도 확대/축소 */
 let wheelUndoTimer = null;
 canvas.addEventListener('wheel', e => {
   const l = getActiveLayer();
@@ -1283,7 +1493,6 @@ async function restore(){
   } catch(e){ renderAll(); }
 }
 
-/* 디스플레이 영역 드래그 앤 드롭 (사진·PDF) */
 (function initDisplayDrop(){
   const mon = document.querySelector('.mon');
   const box = $('cbox');
