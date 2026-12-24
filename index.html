@@ -101,7 +101,7 @@ main{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px #05070a,0 3px 0 #0b0e12;
 }
 .mon.drag-over{
-  outline:2px dashed #5eead4;
+  outline:2px solid #5eead4;
   outline-offset:-6px;
 }
 .mon.drag-over::after{
@@ -125,10 +125,11 @@ main{
 .cbox{
   position:relative;width:100%;height:100%;
   min-width:0;min-height:0;overflow:hidden;
+  padding:18px 4px 4px 18px;
   display:flex;justify-content:center;align-items:center;
   touch-action:none;
 }
-canvas{
+#canvas{
   display:block;max-width:100%;max-height:100%;
   cursor:grab;touch-action:none;
   border-radius:2px;
@@ -140,11 +141,11 @@ canvas{
     linear-gradient(-45deg,transparent 75%,var(--chk1) 75%);
   background-size:18px 18px;
   background-position:0 0,0 9px,9px -9px,-9px 0;
-  border:2px solid #5eead4;
-  box-shadow:0 0 0 1px #000,0 12px 28px rgba(0,0,0,.65);
+  outline:2px solid #5eead4;
+  box-shadow:0 0 0 3px #000,0 12px 28px rgba(0,0,0,.65);
 }
-canvas:active{cursor:grabbing}
-canvas.eyedrop-cursor{cursor:crosshair !important}
+#canvas:active{cursor:grabbing}
+#canvas.eyedrop-cursor{cursor:crosshair !important}
 
 .side-panel{
   display:flex;flex-direction:column;gap:10px;min-width:0;
@@ -182,7 +183,7 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   overflow:hidden;
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--keysh);
 }
-.tb-btn .ic, .btn-l .ic{font-size:clamp(12px,1.2vw,12px);line-height:1;font-weight:300}
+.tb-btn .ic, .btn-l .ic{font-size:13.8px;line-height:1;font-weight:300}
 .tb-btn:hover:not(:disabled), .btn-l:hover:not(:disabled){background:linear-gradient(var(--keyh1),var(--keyh2))}
 .tb-btn:active:not(:disabled), .btn-l:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.22)}
 .tb-btn:disabled, .btn-l:disabled{opacity:.36;cursor:default}
@@ -196,7 +197,7 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
 
 .master-ctrl{
   display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   gap:clamp(3px,0.6vw,6px);
   padding:clamp(4px,0.6vw,6px);
   border-radius:11px;
@@ -208,7 +209,7 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   aspect-ratio:1 / 0.96;
   min-height:44px;
   max-height:66px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   padding:2px 1px;
   border-radius:8px;border:1px solid var(--line);
   background:linear-gradient(var(--key1),var(--key2));
@@ -216,13 +217,7 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   overflow:hidden;
   box-shadow:inset 0 1px 0 var(--hi);
 }
-.knob:hover:not(.disabled){border-color:var(--acc)}
-.knob.is-on{
-  border-color:var(--acc);
-  background:color-mix(in srgb,var(--acc) 18%,var(--key1));
-  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 1px 0 var(--hi);
-}
-.knob.is-on .knob-lbl,.knob.is-on .knob-val{color:var(--acc);font-weight:500}
+.knob.red{--acc:#ef4444}
 .knob.disabled{opacity:.32;pointer-events:none;filter:grayscale(.65)}
 .knob-face{
   position:relative;width:24px;height:24px;border-radius:50%;
@@ -257,16 +252,42 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
 }
 .add-slot-btn{
   width:100%;aspect-ratio:1 / 0.92;min-height:60px;max-height:74px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  border-radius:9px;border:1.5px dashed var(--sec-c);
-  background:var(--sec-soft);color:var(--sec-ink);
-  font-size:11px;font-weight:400;cursor:pointer;text-align:center;line-height:1.15;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:12px;border:0;background:var(--sec-soft);color:var(--sec-ink);cursor:pointer;
 }
-.add-slot-btn .ic{font-size:17px;line-height:1;font-weight:300}
-.add-slot-btn:hover{filter:brightness(1.06)}
+.add-slot-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.add-slot-btn:hover{filter:brightness(1.07)}
+.add-slot-btn:active{transform:translateY(2px)}
+
+/* SNAP LED */
+.snap-btn{flex:none;height:28px;min-width:28px;padding:0 7px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:1px solid #3a4658;background:linear-gradient(#26303c,#1a222c);color:#b4bfcd;font-size:10px;letter-spacing:.06em;cursor:pointer}
+.snap-btn i{width:8px;height:8px;border-radius:50%;background:#4b5563;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.snap-btn[aria-pressed="true"] i{background:#4ade80;box-shadow:0 0 4px #4ade80,0 0 10px rgba(74,222,128,.8)}
+
+.sel-btn[aria-pressed="true"] i{background:#fbbf24;box-shadow:0 0 4px #fbbf24,0 0 10px rgba(251,191,36,.8)}
+
+/* 눈금자 · 가이드 */
+.gl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ruler{position:absolute;pointer-events:auto;touch-action:none;background:#1b222d;border-radius:2px}
+.ruler.top{cursor:ns-resize}.ruler.left{cursor:ew-resize}
+.guide{position:absolute;background:#00c2ff}
+.guide.v{width:1px}.guide.h{height:1px}
+.smart{position:absolute;background:#ff3df2}
+.tri{position:absolute;width:28px;height:28px;pointer-events:auto;touch-action:none}
+.tri::after{content:"";position:absolute;border:6px solid transparent}
+.tri.v{cursor:ew-resize}.tri.h{cursor:ns-resize}
+.tri.v::after{left:8px;bottom:-6px;border-top-color:#22d3ee}
+.tri.h::after{top:8px;right:-6px;border-left-color:#22d3ee}
+.guide.locked{background:#ff3b4e}
+.tri.locked{cursor:default}
+.tri.v.locked::after{border-top-color:#ff3b4e}
+.tri.h.locked::after{border-left-color:#ff3b4e}
+.ruler-hit{position:absolute;pointer-events:auto;touch-action:none}
+.ruler-hit.top{cursor:ns-resize}.ruler-hit.left{cursor:ew-resize}
+.g-tip{position:absolute;padding:2px 6px;border-radius:5px;background:#0d1319;color:#6df5cf;font:400 10px var(--f-num);white-space:nowrap}
 
 .bg-swatch{
-  width:20px;height:20px;border-radius:5px;
+  width:24px;height:24px;border-radius:6px;
   border:1px solid var(--kfb);
   background-color:var(--chk2);
   background-image:
@@ -381,14 +402,14 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   canvas{max-width:100%;max-height:100%}
   .side-panel{display:flex;flex-direction:column;gap:10px;min-width:0}
   .toolbar{grid-template-columns:repeat(8,minmax(0,1fr))}
-  .master-ctrl{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .master-ctrl{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .knob{max-height:62px}
 }
 
 @media (orientation: portrait), (max-width: 719px) {
   .bar{padding:8px 8px;gap:6px}
   .out{flex:0 1 auto;height:34px;padding:0 3px;gap:4px}
-  .out-lbl{display:none}
+  .out-lbl,.snap-lbl{display:none}
   #out-size{flex:none;min-width:64px;font-size:10.5px;padding:0 4px}
   .out-sel-group{min-width:0;gap:4px}
   .out select{height:26px;font-size:11px;padding:0 2px;min-width:0}
@@ -438,7 +459,7 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
     font-size:8.5px;
   }
   .master-ctrl{
-    grid-template-columns:repeat(6,minmax(0,1fr));
+    grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
     gap:4px;padding:4px;
   }
   .knob{
@@ -455,10 +476,11 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
 </head>
 <body>
 <header><div class="bar">
-  <h1>Daijou Poster <small style="font:400 10px var(--f-num);opacity:.55">v12</small></h1>
+  <h1>Daijou Poster <small style="font:400 10px var(--f-num);opacity:.55">v16</small></h1>
   <div class="out">
     <span class="out-lbl">출력</span>
-    <span id="out-size">1080×1440</span>
+    <button type="button" class="snap-btn" id="btn-snap" aria-pressed="true" aria-label="스냅" title="스냅 켜기·끄기"><i></i><span class="snap-lbl">SNAP</span></button>
+    <button type="button" class="snap-btn sel-btn" id="btn-touch" aria-pressed="false" aria-label="터치 선택" title="꺼짐: 현재 선택 오브젝트 이동 / 켜짐: 터치한 오브젝트 선택"><i></i><span class="snap-lbl">TOUCH</span></button>
     <div class="out-sel-group">
       <select id="out-ratio" aria-label="포스터 비율">
         <option value="3:4" selected>3:4 (기본)</option>
@@ -481,7 +503,7 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
   <section class="card stage-mon">
     <div class="mon">
       <button type="button" class="eyedrop-badge" id="eyedrop-badge" title="스포이드 모드 종료">💧 스포이드 모드 (클릭으로 취소)</button>
-      <div class="cbox" id="cbox"><canvas id="canvas"></canvas></div>
+      <div class="cbox" id="cbox"><canvas id="canvas"></canvas><div class="gl" id="gl"></div></div>
     </div>
   </section>
 
@@ -589,7 +611,7 @@ const FONT_COLORS = {
 };
 const STROKE_STEPS = [0, 2, 4, 6, 10, 14, 20, 26];
 const THICK_STEPS = [2, 6, 12, 20, 32, 48, 64, 96];
-const ROT_STEPS = [0, 15, 30, 45, 90, 180, -45, -30, -15];
+const ROT_STEPS = [0, 45, 90, 135, 180];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 let W = 1080, H = 1440;
@@ -682,14 +704,15 @@ function applyPickedColor(target, hex){
 function fitCanvasDisplay(){
   const box = $('cbox');
   if (!box || !W || !H) return;
-  const bw = box.clientWidth;
-  const bh = box.clientHeight;
+  const bw = box.clientWidth - 22;   // 눈금자 영역 + 여백
+  const bh = box.clientHeight - 22;
   if (bw <= 0 || bh <= 0) return;
   const scale = Math.min(bw / W, bh / H);
   const dw = Math.max(1, Math.floor(W * scale));
   const dh = Math.max(1, Math.floor(H * scale));
   canvas.style.width = `${dw}px`;
   canvas.style.height = `${dh}px`;
+  renderOverlay();
 }
 (function observeDisplayBox(){
   const box = $('cbox');
@@ -707,7 +730,6 @@ function updateCanvasSize(doRefit){
   curSize = { width: $('out-width').value, ratio: $('out-ratio').value };
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
-  $('out-size').textContent = `${W}×${H}`;
   fitCanvasDisplay();
   if (doRefit && (prevW !== W || prevH !== H) && layers.length) {
     const scaleFactor = Math.min(W / prevW, H / prevH);
@@ -739,13 +761,23 @@ function updateCanvasSize(doRefit){
   }
 }
 
+// 가이드는 화면 대비 비율(0~1)로 저장 → 출력 크기를 바꿔도 같은 위치
+let guides = { v: [], h: [], vl: [], hl: [] };   // vl·hl: 고정 여부
+let touchSel = false;
+let snapOn = true;
+let smart = { x: null, y: null };
+const copyGuides = (g) => {
+  const v = [...((g && g.v) || [])], h = [...((g && g.h) || [])];
+  return { v, h, vl: v.map((_, i) => !!(g.vl && g.vl[i])), hl: h.map((_, i) => !!(g.hl && g.hl[i])) };
+};
 let curSize = { width: '1080', ratio: '3:4' };
 // 객체 복사만 해서 큰 이미지 데이터(dataUrl)가 기록마다 중복되지 않게 함
-function snap(){ return { bgColor, selId, size: { ...curSize }, activeByType: { ...activeByType }, layers: layers.map(l => ({ ...l })) }; }
+function snap(){ return { bgColor, selId, size: { ...curSize }, guides: copyGuides(guides), activeByType: { ...activeByType }, layers: layers.map(l => ({ ...l })) }; }
 function pushUndo(){ undoS.push(snap()); if(undoS.length>50)undoS.shift(); redoS.length=0; updateHistBtns(); }
 function updateHistBtns(){ $('btn-undo').disabled = !undoS.length; $('btn-redo').disabled = !redoS.length; }
 function applySnap(d){
   $('out-width').value = d.size.width; $('out-ratio').value = d.size.ratio;
+  guides = copyGuides(d.guides);
   bgColor = d.bgColor || 'transparent'; selId = d.selId; activeByType = d.activeByType || { image:null, shape:null, text:null }; layers = d.layers;
   renderAll();
 }
@@ -881,6 +913,36 @@ function getContrastColor(bg){
   return '#ffffff';
 }
 
+// 오브젝트의 원본 크기(scaleX/Y 적용 전)
+function layerSize(l){
+  let w = 0, h = 0;
+  if (l.type === 'image') {
+    w = (l.natW || 0) * (l.scale || 1);
+    h = (l.natH || 0) * (l.scale || 1);
+  } else if (l.type === 'shape') {
+    const sz = 360 * (l.scale || 1);
+    if (l.shape === 'line') { w = sz * 1.2; h = Math.max(24, (l.thick || 12) * 1.4); }
+    else { w = sz; h = sz; }
+  } else if (l.type === 'text') {
+    const f = FONTS.find(x => x.id === l.font) || FONTS[0];
+    const px = l.size * l.scale;
+    ctx.save();
+    ctx.font = `${f.w} ${px}px ${f.fam}`;
+    const lines = (l.text || '').replace(/\r/g,'').split('\n');
+    w = Math.max(20, ...lines.map(line => ctx.measureText(line || ' ').width)) + 16;
+    h = lines.length * px * 1.22 + 8;
+    ctx.restore();
+  }
+  return { w, h };
+}
+// 회전·늘림까지 반영한 외곽 사각형의 절반 크기
+function halfBox(l){
+  const s = layerSize(l), r = (l.rot || 0) * Math.PI / 180;
+  const w = s.w * (l.scaleX ?? 1), h = s.h * (l.scaleY ?? 1);
+  const c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r));
+  return { x: (w * c + h * n) / 2, y: (w * n + h * c) / 2 };
+}
+
 function draw(showSel = true){
   ctx.clearRect(0, 0, W, H);
   if (bgColor && bgColor !== 'transparent') {
@@ -894,7 +956,7 @@ function draw(showSel = true){
     ctx.translate(l.x, l.y);
     ctx.rotate((l.rot || 0) * Math.PI / 180);
     const sx = l.scaleX ?? 1, sy = l.scaleY ?? 1;
-    ctx.scale(l.flipX ? -sx : sx, sy);
+    ctx.scale(l.flipX ? -sx : sx, l.flipY ? -sy : sy);
     if (l.type === 'image') {
       let img = imgCache.get(l.id);
       if ((!img || img.src !== l.dataUrl) && l.dataUrl) {
@@ -921,8 +983,9 @@ function draw(showSel = true){
       if (l.hl) {
         const hlThick = Math.max(24, baseThick * 2.2);
         ctx.save();
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.globalAlpha = Math.min(0.95, Math.max(0.75, l.opacity ?? 0.9));
+        const plain = l.color === '#ffffff' || l.color === '#111111';
+        ctx.globalCompositeOperation = plain ? 'source-over' : 'multiply';
+        ctx.globalAlpha = plain ? 0.5 : Math.min(0.95, Math.max(0.75, l.opacity ?? 0.9));
         ctx.strokeStyle = l.color;
         ctx.fillStyle = l.color;
         ctx.lineWidth = hlThick;
@@ -959,27 +1022,7 @@ function draw(showSel = true){
 
     // 선택된 오브젝트(사진/도형/문구) 배경색 대비 헤어라인 테두리
     if (showSel && l.id === selId) {
-      let bw = 0, bh = 0;
-      if (l.type === 'image') {
-        bw = (l.natW || 0) * (l.scale || 1);
-        bh = (l.natH || 0) * (l.scale || 1);
-      } else if (l.type === 'shape') {
-        const sz = 360 * (l.scale || 1);
-        if (l.shape === 'line') {
-          bw = sz * 1.2;
-          bh = Math.max(24, (l.thick || 12) * 1.4);
-        } else {
-          bw = sz;
-          bh = sz;
-        }
-      } else if (l.type === 'text') {
-        const f = FONTS.find(x => x.id === l.font) || FONTS[0];
-        const px = l.size * l.scale;
-        ctx.font = `${f.w} ${px}px ${f.fam}`;
-        const lines = (l.text || '').replace(/\r/g,'').split('\n');
-        bw = Math.max(20, ...lines.map(line => ctx.measureText(line || ' ').width)) + 16;
-        bh = lines.length * px * 1.22 + 8;
-      }
+      const { w: bw, h: bh } = layerSize(l);
       if (bw > 0 && bh > 0) {
         const contrast = getContrastColor(bgColor);
         const avgScale = Math.max(0.2, (sx + sy) / 2);
@@ -996,6 +1039,7 @@ function draw(showSel = true){
     }
     ctx.restore();
   });
+  if (showSel) renderOverlay();
 }
 
 function loadLayerFont(l){
@@ -1009,17 +1053,18 @@ function syncAllKnobs(){
   document.querySelectorAll('#master-ctrl .knob').forEach(k => { if (k._sync) k._sync(); });
 }
 
-function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent, getActive, onDrag, onStep, onClick, onReset, noUndoOnReset }){
+function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent, getActive, onDrag, onStep, onClick, onReset, noUndoOnReset, danger }){
   const el = document.createElement('div');
   el.className = 'knob' + (enabled ? '' : ' disabled');
   el.title = enabled ? (title || `${label} (클릭: 단계 변경 / 드래그: 조절 / 0.6초 길게 누름: 초기화)`) : `${label} (현재 레이어에서 미사용)`;
-  el.innerHTML = `<span class="knob-lbl">${label}</span><div class="knob-face"><div class="knob-cap"><i></i></div></div><span class="knob-val"></span>`;
-  const cap = el.querySelector('.knob-cap'), valEl = el.querySelector('.knob-val');
+  el.innerHTML = `<span class="knob-lbl">${label}</span><div class="knob-face"><div class="knob-cap"><i></i></div></div>`;
+  const cap = el.querySelector('.knob-cap');
   const ind = el.querySelector('.knob-cap i');
   const sync = () => {
     const n = enabled ? clamp(getNorm(), 0, 1) : 0;
     cap.style.transform = `rotate(${-135 + n * 270}deg)`;
-    valEl.textContent = enabled ? getText() : '-';
+    el.setAttribute('aria-label', `${label} ${enabled ? getText() : ''}`);
+    el.classList.toggle('red', !!(enabled && danger && danger()));
     const isOn = enabled && getActive ? !!getActive() : false;
     el.classList.toggle('is-on', isOn);
     if (enabled && getAccent) {
@@ -1195,7 +1240,7 @@ function renderMasterCtrl(){
   bgBtn.type = 'button';
   bgBtn.className = 'knob' + (eyedropTarget === 'bg' ? ' is-on' : '');
   const swStyle = bgColor !== 'transparent' ? `style="background:${bgColor};background-image:none"` : '';
-  bgBtn.innerHTML = `<span class="knob-lbl">배경색</span><span class="bg-swatch" ${swStyle}></span><span class="knob-val">${bgColor !== 'transparent' ? bgColor : '투명'}</span>`;
+  bgBtn.innerHTML = `<span class="knob-lbl">배경색</span><span class="bg-swatch" ${swStyle}></span>`;
   bgBtn.title = '클릭: 스포이드로 배경색 지정';
   bgBtn.onclick = () => startEyedrop('bg');
   bar.appendChild(bgBtn);
@@ -1243,6 +1288,7 @@ function renderMasterCtrl(){
       return `${prefix}${Math.round(l.scale*100)}%`;
     },
     getActive: ()=> !!(l && l.lockRatio),
+    danger: ()=> !!(l && l.lockRatio),
     onDrag:(dy, s0, dx = 0)=>{
       l.fitActive = false;
       const [lo, hi] = scaleRange(l);
@@ -1281,24 +1327,34 @@ function renderMasterCtrl(){
     onReset: ()=> { if(isImg) l.borderW=0; else l.strokeW=0; }
   };
 
+  const rotIndex = () => ROT_STEPS.reduce((b, v, i) => Math.abs(v - (l?.rot || 0)) < Math.abs(ROT_STEPS[b] - (l?.rot || 0)) ? i : b, 0);
   const knobRot = {
     label:'회전', enabled: !!l,
     getVal: ()=> l?.rot||0,
-    getNorm: ()=> ((l?.rot||0)+180)/360,
+    getNorm: ()=> rotIndex()/(ROT_STEPS.length-1),
     getText: ()=> `${l?.rot||0}°`,
-    onDrag: (dy,s0)=> { l.rot=Math.round(clamp(s0+dy*1.2,-180,180)); },
-    onClick: ()=> { const ci=ROT_STEPS.indexOf(l.rot||0); l.rot=ROT_STEPS[(ci+1)%ROT_STEPS.length]; },
+    onClick: ()=> { l.rot = ROT_STEPS.find(v => v > (l.rot||0)) ?? 0; },
+    onStep: (d)=> { l.rot = ROT_STEPS[clamp(rotIndex()+d, 0, ROT_STEPS.length-1)]; },
     onReset: ()=> { l.rot = 0; }
   };
 
+  const flipKey = () => l?.flipAxis === 'y' ? 'flipY' : 'flipX';
   const knobFlip = {
     label:'반전', enabled: !!l && isImg,
-    getVal: ()=> l?.flipX?1:0,
-    getNorm: ()=> l?.flipX?1:0,
-    getText: ()=> l?.flipX?'좌우':'정방향',
-    onClick: ()=> { l.flipX=!l.flipX; },
-    onStep: (d)=> { l.flipX = d > 0; },
-    onReset: ()=> { l.flipX = false; }
+    title: '클릭: 반전 / 0.6초 길게 누름: 좌우 ↔ 상하 전환',
+    getVal: ()=> l?.[flipKey()]?1:0,
+    getNorm: ()=> l?.[flipKey()]?1:0,
+    getText: ()=> `${l?.flipAxis === 'y' ? '상하' : '좌우'} ${l?.[flipKey()] ? '반전' : '정방향'}`,
+    danger: ()=> l?.flipAxis === 'y',
+    onClick: ()=> { l[flipKey()] = !l[flipKey()]; },
+    onStep: (d)=> { l[flipKey()] = d > 0; },
+    // 반전된 상태였다면 새 축으로 옮김
+    onReset: ()=> {
+      const was = !!l[flipKey()];
+      l.flipX = l.flipY = false;
+      l.flipAxis = l.flipAxis === 'y' ? 'x' : 'y';
+      l[flipKey()] = was;
+    }
   };
 
   const knobShape = {
@@ -1314,7 +1370,7 @@ function renderMasterCtrl(){
   const setHl = (on) => {
     if (!!l.hl === on) return;
     l.hl = on;
-    if (on) { l.color = '#fff200'; l.opacity = 0.9; } else { l.opacity = 1; }
+    if (on) { l.opacity = 0.9; } else { l.opacity = 1; }
   };
   const knobHl = {
     label:'형광펜', enabled: !!l && isShp,
@@ -1365,9 +1421,9 @@ function renderMasterCtrl(){
 
   let specs;
   if (isShp) {
-    specs = [knobFit, knobSize, knobShape, knobHl, knobColor, knobFill];
+    specs = [knobFit, knobSize, knobShape, knobColor, knobHl, knobRot, knobFill];
   } else if (isTxt) {
-    specs = [knobFit, knobSize, knobFont, knobColor, knobBorder];
+    specs = [knobFit, knobSize, knobFont, knobColor, knobBorder, knobRot];
   } else {
     specs = [knobFit, knobSize, knobBorder, knobRot, knobFlip];
   }
@@ -1375,6 +1431,12 @@ function renderMasterCtrl(){
   const activeSpecs = specs.filter(s => s.enabled);
   activeSpecs.forEach(s => bar.appendChild(createKnob(s)));
 }
+
+const ADD_ICONS = {
+  image: '<rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5-5 3.5 3.5L16 13l4.5 4.5"/>',
+  shape: '<rect x="3" y="11" width="10" height="10" rx="2"/><circle cx="16" cy="8" r="5"/>',
+  text: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>'
+};
 
 function buildRow(type, slotsId, label){
   const items = layers.filter(l => l.type === type);
@@ -1387,7 +1449,9 @@ function buildRow(type, slotsId, label){
   const addBtn = document.createElement('button');
   addBtn.type = 'button';
   addBtn.className = 'add-slot-btn';
-  addBtn.innerHTML = type === 'image' ? `<span class="ic">＋</span><span>사진·PDF</span>` : `<span class="ic">＋</span><span>${label}</span>`;
+  addBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ADD_ICONS[type]}</svg>`;
+  addBtn.setAttribute('aria-label', `${label} 추가`);
+  addBtn.title = type === 'image' ? '사진·PDF 추가' : `${label} 추가`;
   addBtn.onclick = () => triggerAdd(type);
   slots.appendChild(addBtn);
 
@@ -1454,7 +1518,7 @@ function renderAll(){
 ['out-width','out-ratio'].forEach(id => $(id).addEventListener('change', () => { pushUndo(); updateCanvasSize(true); renderAll(); scheduleSave(); }));
 $('btn-clear').onclick = () => {
   if (!confirm('모든 레이어를 초기화할까요?')) return;
-  pushUndo(); layers = []; selId = null; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; imgCache.clear(); setEyedropMode(null); renderAll(); scheduleSave();
+  pushUndo(); layers = []; selId = null; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; guides = copyGuides(); imgCache.clear(); setEyedropMode(null); renderAll(); scheduleSave();
 };
 
 let dragging = null;
@@ -1462,6 +1526,223 @@ function canvasPos(cx, cy){
   const r = canvas.getBoundingClientRect();
   return { x: (cx - r.left) * (W / r.width), y: (cy - r.top) * (H / r.height) };
 }
+
+const SNAP_PX = 8;   // 화면 기준 흡착 거리
+function snapTargets(axis, skip){
+  const size = axis === 'x' ? W : H;
+  const out = [0, size / 2, size, ...(axis === 'x' ? guides.v : guides.h).map(f => f * size)];
+  layers.forEach(l => {
+    if (l === skip || l.hide) return;
+    const half = halfBox(l)[axis];
+    out.push(l[axis] - half, l[axis], l[axis] + half);
+  });
+  return out;
+}
+function nearest(points, targets, limit){
+  let best = null;
+  points.forEach(p => targets.forEach(t => {
+    const d = t - p;
+    if (Math.abs(d) <= limit && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, t };
+  }));
+  return best;
+}
+function snapLayer(l){
+  smart = { x: null, y: null };
+  if (!snapOn) return;
+  const limit = SNAP_PX * W / canvas.getBoundingClientRect().width;
+  const half = halfBox(l);
+  ['x','y'].forEach(a => {
+    const hit = nearest([l[a], l[a] - half[a], l[a] + half[a]], snapTargets(a, l), limit);
+    if (hit) { l[a] += hit.d; smart[a] = hit.t; }
+  });
+}
+
+const RULER = 9;
+const gl = $('gl');
+const make = (cls, tag = 'div') => { const e = document.createElement(tag); e.className = cls; gl.appendChild(e); return e; };
+const rulerTop = make('ruler top', 'canvas'), rulerLeft = make('ruler left', 'canvas');
+rulerTop.title = '아래로 끌어 가로 가이드 만들기';
+rulerLeft.title = '오른쪽으로 끌어 세로 가이드 만들기';
+const hitTop = make('ruler-hit top'), hitLeft = make('ruler-hit left');
+const lineBox = make(''), tip = make('g-tip'), smartV = make('smart'), smartH = make('smart');
+const triBox = make('');
+const guideEls = { v: [], h: [] };
+let guideDrag = null;
+
+function canvasFrame(){
+  const c = canvas.getBoundingClientRect(), b = $('cbox').getBoundingClientRect();
+  return { x: c.left - b.left, y: c.top - b.top, w: c.width, h: c.height };
+}
+function place(el, x, y, w, h){
+  if (x != null) el.style.left = `${x}px`;
+  if (y != null) el.style.top = `${y}px`;
+  if (w != null) el.style.width = `${w}px`;
+  if (h != null) el.style.height = `${h}px`;
+}
+function drawRuler(el, horizontal, len){
+  const dpr = window.devicePixelRatio || 1;
+  const cw = horizontal ? len : RULER, ch = horizontal ? RULER : len;
+  el.width = Math.round(cw * dpr); el.height = Math.round(ch * dpr);
+  const g = el.getContext('2d');
+  g.scale(dpr, dpr);
+  if (!horizontal) { g.translate(0, len); g.rotate(-Math.PI / 2); }
+  const total = horizontal ? W : H, k = len / total;
+  const at = (v) => horizontal ? v * k : len - v * k;
+  // 선택 오브젝트의 외곽 범위 표시
+  const sel = layers.find(l => l.id === selId && !l.hide);
+  if (sel) {
+    const a = horizontal ? 'x' : 'y', half = halfBox(sel)[a];
+    const p = at(sel[a] - half), q = at(sel[a] + half);
+    g.fillStyle = 'rgba(94,234,212,.28)';
+    g.fillRect(Math.min(p, q), 0, Math.abs(q - p), RULER);
+  }
+  const step = [10,20,50,100,200,500].find(v => v * k >= 6) || 500;
+  g.strokeStyle = '#7b8798'; g.lineWidth = 1;
+  g.beginPath();
+  for (let i = 0; i * step <= total; i++) {
+    const x = Math.round(at(i * step)) + .5;
+    g.moveTo(x, RULER); g.lineTo(x, RULER - (i % 5 === 0 ? 7 : 3));
+  }
+  g.stroke();
+}
+let rulerKey = '';
+function renderOverlay(){
+  if (typeof gl === 'undefined' || !canvas.style.width) return;
+  const f = canvasFrame();
+  if (f.w <= 0) return;
+  const top = f.y - RULER - 3, left = f.x - RULER - 3;
+  place(rulerTop, f.x, top, f.w, RULER);
+  place(rulerLeft, left, f.y, RULER, f.h);
+  place(hitTop, f.x, f.y - 18, f.w, 18);
+  place(hitLeft, f.x - 18, f.y, 18, f.h);
+  const sel = layers.find(l => l.id === selId && !l.hide);
+  const key = [f.w, f.h, W, H, sel ? [sel.x, sel.y, halfBox(sel).x, halfBox(sel).y] : ''].join();
+  if (key !== rulerKey) { rulerKey = key; drawRuler(rulerTop, true, f.w); drawRuler(rulerLeft, false, f.h); }
+
+  ['v','h'].forEach(axis => {
+    const list = guideEls[axis];
+    while (list.length > guides[axis].length) { const e = list.pop(); e.line.remove(); e.tri.remove(); }
+    while (list.length < guides[axis].length) {
+      const i = list.length;
+      const line = document.createElement('div'); line.className = `guide ${axis}`; lineBox.appendChild(line);
+      const tri = document.createElement('div'); tri.className = `tri ${axis}`; triBox.appendChild(tri);
+      tri.title = '끌어서 이동 · 화면 밖에 놓으면 삭제 · 0.6초 누르면 고정/해제';
+      tri.addEventListener('contextmenu', (e) => e.preventDefault());
+      tri.addEventListener('pointerdown', (e) => startGuideDrag(e, axis, i));
+      list.push({ line, tri });
+    }
+    guides[axis].forEach((v, i) => {
+      const { line, tri } = list[i];
+      if (axis === 'v') {
+        const x = Math.round(f.x + v * f.w);
+        place(line, x, f.y, null, f.h); place(tri, x - 14, f.y - 28 - 3);
+      } else {
+        const y = Math.round(f.y + v * f.h);
+        place(line, f.x, y, f.w); place(tri, f.x - 28 - 3, y - 14);
+      }
+      const locked = !!guides[axis + 'l'][i];
+      line.classList.toggle('locked', locked); tri.classList.toggle('locked', locked);
+      line.style.opacity = tri.style.opacity = (v < 0 || v > 1) ? .35 : 1;
+    });
+  });
+
+  smartV.style.display = smart.x == null ? 'none' : 'block';
+  smartH.style.display = smart.y == null ? 'none' : 'block';
+  if (smart.x != null) place(smartV, Math.round(f.x + smart.x / W * f.w), f.y, 1, f.h);
+  if (smart.y != null) place(smartH, f.x, Math.round(f.y + smart.y / H * f.h), f.w, 1);
+
+  tip.style.display = guideDrag ? 'block' : 'none';
+  if (guideDrag) {
+    const { axis, i } = guideDrag, v = guides[axis][i];
+    const out = v < 0 || v > 1;
+    tip.textContent = out ? '놓으면 삭제' : `${axis === 'v' ? 'X' : 'Y'} ${Math.round(v * (axis === 'v' ? W : H))}px`;
+    if (axis === 'v') place(tip, clamp(f.x + v * f.w + 8, 0, f.x + f.w - 64), f.y + 6);
+    else place(tip, f.x + 6, clamp(f.y + v * f.h + 6, 0, f.y + f.h - 20));
+  }
+}
+
+function startGuideDrag(e, axis, index){
+  if (guideDrag || eyedropTarget || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  e.preventDefault(); e.stopPropagation();
+  const before = snap();
+  const isNew = index == null;
+  if (isNew) { index = guides[axis].push(-1) - 1; guides[axis + 'l'][index] = false; }
+  const origin = guides[axis][index];
+  guideDrag = { axis, i: index };
+  let moved = isNew, held = false;
+  const holdT = isNew ? null : setTimeout(() => {
+    if (moved) return;
+    held = true;
+    guides[axis + 'l'][index] = !guides[axis + 'l'][index];
+    if (navigator.vibrate) navigator.vibrate(30);
+    renderOverlay();
+  }, 600);
+  const move = (ev) => {
+    if (ev.pointerId !== e.pointerId || held) return;
+    if (!moved) {
+      if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) <= 4) return;
+      moved = true; clearTimeout(holdT);
+    }
+    if (guides[axis + 'l'][index]) return;   // 고정된 가이드
+    const p = canvasPos(ev.clientX, ev.clientY);
+    const size = axis === 'v' ? W : H;
+    let pos = axis === 'v' ? p.x : p.y;
+    if (snapOn && pos >= 0 && pos <= size) {
+      const a = axis === 'v' ? 'x' : 'y';
+      const targets = [0, size / 2, size];
+      layers.forEach(l => { if (!l.hide) { const h = halfBox(l)[a]; targets.push(l[a] - h, l[a], l[a] + h); } });
+      const hit = nearest([pos], targets, SNAP_PX * W / canvas.getBoundingClientRect().width);
+      if (hit) pos = hit.t;
+    }
+    guides[axis][index] = pos / size;
+    renderOverlay();
+  };
+  const end = (ev) => {
+    if (ev.pointerId !== e.pointerId) return;
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', end);
+    clearTimeout(holdT);
+    if (ev.type === 'pointercancel') guides[axis][index] = origin;
+    const v = guides[axis][index];
+    if (v < 0 || v > 1) { guides[axis].splice(index, 1); guides[axis + 'l'].splice(index, 1); }
+    guideDrag = null;
+    if (JSON.stringify(before.guides) !== JSON.stringify(guides)) {
+      undoS.push(before); if (undoS.length > 50) undoS.shift(); redoS.length = 0; updateHistBtns(); scheduleSave();
+    }
+    renderOverlay();
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+}
+rulerTop.addEventListener('pointerdown', (e) => startGuideDrag(e, 'h'));
+rulerLeft.addEventListener('pointerdown', (e) => startGuideDrag(e, 'v'));
+hitTop.addEventListener('pointerdown', (e) => startGuideDrag(e, 'h'));
+hitLeft.addEventListener('pointerdown', (e) => startGuideDrag(e, 'v'));
+
+function syncSnapBtn(){
+  $('btn-snap').setAttribute('aria-pressed', snapOn ? 'true' : 'false');
+  $('btn-touch').setAttribute('aria-pressed', touchSel ? 'true' : 'false');
+}
+$('btn-touch').onclick = () => { touchSel = !touchSel; syncSnapBtn(); scheduleSave(); };
+// 누른 위치의 맨 위 오브젝트. 속이 빈 도형은 선 근처를 우선 판정
+function hitLayer(p){
+  const pad = 12 * W / canvas.getBoundingClientRect().width;
+  const test = (l, strict) => {
+    if (l.hide) return false;
+    const a = -(l.rot || 0) * Math.PI / 180, dx = p.x - l.x, dy = p.y - l.y;
+    const x = Math.abs(dx * Math.cos(a) - dy * Math.sin(a)), y = Math.abs(dx * Math.sin(a) + dy * Math.cos(a));
+    const s = layerSize(l);
+    const hw = Math.max(pad, s.w * (l.scaleX ?? 1) / 2), hh = Math.max(pad, s.h * (l.scaleY ?? 1) / 2);
+    if (x > hw + pad / 2 || y > hh + pad / 2) return false;
+    if (strict && l.type === 'shape' && !l.fill && !l.hl && l.shape !== 'line') return x > hw - pad || y > hh - pad;
+    return true;
+  };
+  const top = [...layers].reverse();
+  return top.find(l => test(l, true)) || top.find(l => test(l, false)) || null;
+}
+$('btn-snap').onclick = () => { snapOn = !snapOn; smart = { x:null, y:null }; syncSnapBtn(); renderOverlay(); scheduleSave(); };
 
 const pointers = new Map();
 let pinch = null;
@@ -1479,6 +1760,7 @@ function pinchMetrics(){
   };
 }
 function startPinch(l){
+  smart = { x: null, y: null };
   const m = pinchMetrics();
   pinch = {
     l, d0: m.dist, s0: l.scale || 1,
@@ -1517,13 +1799,14 @@ canvas.addEventListener('pointerdown', e => {
   }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   canvas.setPointerCapture(e.pointerId);
-  const l = getActiveLayer();
-  if (!l || l.hide) return;
-  if (pointers.size === 2) { startPinch(l); return; }
+  let l = getActiveLayer();
+  if (pointers.size === 2) { if (l && !l.hide) startPinch(l); return; }
   if (pointers.size > 2) return;
+  if (touchSel) l = hitLayer(canvasPos(e.clientX, e.clientY));
+  if (!l || l.hide) return;
   selId = l.id; activeByType[l.type] = l.id;
   const p = canvasPos(e.clientX, e.clientY);
-  dragging = { l, dx: p.x - l.x, dy: p.y - l.y, moved: false };
+  dragging = { l, dx: p.x - l.x, dy: p.y - l.y, moved: false, cx: e.clientX, cy: e.clientY };
   renderAll();
 });
 canvas.addEventListener('pointermove', e => {
@@ -1541,13 +1824,18 @@ canvas.addEventListener('pointermove', e => {
     return;
   }
   if (!dragging) return;
-  if (!dragging.moved) { dragging.moved = true; pushUndo(); }
+  if (!dragging.moved) {
+    if (Math.hypot(e.clientX - dragging.cx, e.clientY - dragging.cy) <= 4) return;  // 탭 떨림 무시
+    dragging.moved = true; pushUndo();
+  }
   const p = canvasPos(e.clientX, e.clientY);
   dragging.l.x = p.x - dragging.dx; dragging.l.y = p.y - dragging.dy;
+  snapLayer(dragging.l);
   draw();
 });
 function endPointer(e){
   pointers.delete(e.pointerId);
+  smart = { x: null, y: null }; renderOverlay();
   if (pinch) { endPinchIfNeeded(); return; }
   if (dragging && pointers.size === 0) { dragging = null; scheduleSave(); }
 }
@@ -1598,7 +1886,7 @@ function scheduleSave(){
     try {
       const db = await getDB();
       db.transaction('state', 'readwrite').objectStore('state').put({
-        bgColor, width: $('out-width').value, ratio: $('out-ratio').value, layers, uid
+        bgColor, width: $('out-width').value, ratio: $('out-ratio').value, layers, uid, guides, snapOn, touchSel
       }, 'current');
     } catch(e){}
   }, 400);
@@ -1615,6 +1903,8 @@ async function restore(){
       if (st.ratio) $('out-ratio').value = st.ratio;
       layers = Array.isArray(st.layers) ? st.layers : [];
       uid = st.uid || (layers.length + 1);
+      guides = copyGuides(st.guides);
+      snapOn = st.snapOn !== false; touchSel = !!st.touchSel; syncSnapBtn();
       renderAll();
     };
     r.onerror = () => renderAll();
