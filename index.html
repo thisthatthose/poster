@@ -839,6 +839,22 @@ function drawShapePath(l, sz){
   }
 }
 
+function getContrastColor(bg){
+  if (!bg || bg === 'transparent') {
+    const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return isDark ? '#ffffff' : '#111111';
+  }
+  const hex = bg.replace('#', '');
+  if (hex.length === 6) {
+    const r = parseInt(hex.slice(0,2), 16);
+    const g = parseInt(hex.slice(2,4), 16);
+    const b = parseInt(hex.slice(4,6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+    return lum > 140 ? '#111111' : '#ffffff';
+  }
+  return '#ffffff';
+}
+
 function draw(){
   ctx.clearRect(0, 0, W, H);
   if (bgColor && bgColor !== 'transparent') {
@@ -851,7 +867,8 @@ function draw(){
     ctx.globalAlpha = l.opacity ?? 1;
     ctx.translate(l.x, l.y);
     ctx.rotate((l.rot || 0) * Math.PI / 180);
-    if (l.flipX) ctx.scale(-1, 1);
+    const sx = l.scaleX ?? 1, sy = l.scaleY ?? 1;
+    ctx.scale(l.flipX ? -sx : sx, sy);
     if (l.type === 'image') {
       let img = imgCache.get(l.id);
       if (!img && l.dataUrl) {
@@ -913,6 +930,45 @@ function draw(){
         ctx.fillStyle = l.color; ctx.fillText(line, 0, y);
       });
     }
+
+    // 선택된 오브젝트(사진/도형/문구) 배경색 대비 헤어라인 테두리
+    if (l.id === selId) {
+      let bw = 0, bh = 0;
+      if (l.type === 'image') {
+        bw = (l.natW || 0) * (l.scale || 1);
+        bh = (l.natH || 0) * (l.scale || 1);
+      } else if (l.type === 'shape') {
+        const sz = 360 * (l.scale || 1);
+        if (l.shape === 'line') {
+          bw = sz * 1.2;
+          bh = Math.max(24, (l.thick || 12) * 1.4);
+        } else {
+          bw = sz;
+          bh = sz;
+        }
+      } else if (l.type === 'text') {
+        const f = FONTS.find(x => x.id === l.font) || FONTS[0];
+        const px = l.size * l.scale;
+        ctx.font = `${f.w} ${px}px ${f.fam}`;
+        const lines = (l.text || '').replace(//g,'').split('
+');
+        bw = Math.max(20, ...lines.map(line => ctx.measureText(line || ' ').width)) + 16;
+        bh = lines.length * px * 1.22 + 8;
+      }
+      if (bw > 0 && bh > 0) {
+        const contrast = getContrastColor(bgColor);
+        const avgScale = Math.max(0.2, (sx + sy) / 2);
+        const hairW = Math.max(1, 1.5 / avgScale);
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = contrast;
+        ctx.lineWidth = hairW;
+        ctx.setLineDash([Math.max(4, 6 / avgScale), Math.max(3, 4 / avgScale)]);
+        ctx.strokeRect(-bw/2, -bh/2, bw, bh);
+        ctx.restore();
+      }
+    }
     ctx.restore();
   });
 }
@@ -925,7 +981,7 @@ function syncAllKnobs(){
 function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent, getActive, onDrag, onStep, onClick, onReset }){
   const el = document.createElement('div');
   el.className = 'knob' + (enabled ? '' : ' disabled');
-  el.title = enabled ? (title || `${label} (클릭: 단계 변경 / 위아래 드래그: 조절 / 0.7초 길게 누름: 초기화)`) : `${label} (현재 레이어에서 미사용)`;
+  el.title = enabled ? (title || `${label} (클릭: 단계 변경 / 드래그: 조절 / 0.6초 길게 누름: 초기화)`) : `${label} (현재 레이어에서 미사용)`;
   el.innerHTML = `<span class="knob-lbl">${label}</span><div class="knob-face"><div class="knob-cap"><i></i></div></div><span class="knob-val"></span>`;
   const cap = el.querySelector('.knob-cap'), valEl = el.querySelector('.knob-val');
   const ind = el.querySelector('.knob-cap i');
@@ -958,7 +1014,7 @@ function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
     clearHold();
-    st = { id: e.pointerId, y: e.clientY, stepY: e.clientY, startVal: getVal(), moved: false, resetDone: false };
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, stepY: e.clientY, startVal: getVal(), moved: false, resetDone: false };
     if (onReset) {
       holdTimer = setTimeout(() => {
         holdTimer = null;
@@ -969,22 +1025,23 @@ function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent
           refresh();
           scheduleSave();
         }
-      }, 700);
+      }, 600);
     }
   });
 
   el.addEventListener('pointermove', (e) => {
     if (!st || st.id !== e.pointerId || st.resetDone) return;
     if (!onDrag && !onStep) return;
+    const dx = e.clientX - st.x;
     const dy = st.y - e.clientY;
     if (!st.moved) {
-      if (Math.abs(dy) <= 4) return;
+      if (Math.hypot(dx, dy) <= 4) return;
       clearHold();
       st.moved = true;
       pushUndo();
     }
     if (onDrag) {
-      onDrag(dy, st.startVal);
+      onDrag(dy, st.startVal, dx);
     } else {
       const n = Math.trunc((st.stepY - e.clientY) / KNOB_STEP_PX);
       if (n) {
@@ -1130,19 +1187,46 @@ function renderMasterCtrl(){
 
   const knobSize = {
     label:'크기', enabled: !!l,
-    getVal: ()=> l ? (isShp ? (l.thick||12) : l.scale) : 1,
+    title: '드래그 좌우: 너비 / 상하: 높이 | 0.6초 길게 누름: 비율고정 ON·OFF (상하좌우 동시 확대·축소)',
+    getVal: ()=> {
+      if (!l) return { sx: 1, sy: 1, s: 1, t: 12 };
+      return { sx: l.scaleX ?? 1, sy: l.scaleY ?? 1, s: l.scale || 1, t: l.thick || 12 };
+    },
     getNorm: ()=> {
       if(!l) return 0;
-      if(isImg) return Math.log(clamp(l.scale,0.1,4)/0.1)/Math.log(4/0.1);
-      if(isTxt) return Math.log(clamp(l.scale,0.3,6)/0.3)/Math.log(6/0.3);
+      const avg = l.scale * (((l.scaleX ?? 1) + (l.scaleY ?? 1)) / 2);
+      if(isImg) return Math.log(clamp(avg,0.1,4)/0.1)/Math.log(4/0.1);
+      if(isTxt) return Math.log(clamp(avg,0.3,6)/0.3)/Math.log(6/0.3);
       return ((l.thick||12)-2)/94;
     },
-    getText: ()=> !l ? '-' : (isShp ? `${l.thick||12}px` : `${Math.round(l.scale*100)}%`),
-    onDrag:(dy,s0)=>{
+    getText: ()=> {
+      if(!l) return '-';
+      const locked = !!l.lockRatio;
+      const prefix = locked ? '🔒' : '';
+      if (isShp) return `${prefix}${l.thick||12}px`;
+      const sx = Math.round((l.scaleX ?? 1) * 100);
+      const sy = Math.round((l.scaleY ?? 1) * 100);
+      if (sx !== sy && !locked) return `${sx}×${sy}`;
+      return `${prefix}${Math.round(l.scale*100)}%`;
+    },
+    getActive: ()=> !!(l && l.lockRatio),
+    onDrag:(dy, s0, dx = 0)=>{
       l.fitActive = false;
-      if(isImg) l.scale = clamp(s0*Math.pow(1.012,dy),0.1,4);
-      else if(isTxt) l.scale = clamp(s0*Math.pow(1.012,dy),0.3,6);
-      else l.thick = Math.round(clamp(s0+dy*0.5,2,96));
+      const lo = isImg ? 0.1 : (isTxt ? 0.3 : 0.2);
+      const hi = isImg ? 4 : (isTxt ? 6 : 8);
+      if (l.lockRatio) {
+        const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+        l.scale = clamp(s0.s * Math.pow(1.01, delta), lo, hi);
+        if (isShp) l.thick = Math.round(clamp(s0.t + delta * 0.4, 2, 96));
+      } else {
+        if (isShp) {
+          l.scaleX = clamp(s0.sx * Math.pow(1.008, dx), 0.2, 4);
+          l.scaleY = clamp(s0.sy * Math.pow(1.008, dy), 0.2, 4);
+        } else {
+          l.scaleX = clamp(s0.sx * Math.pow(1.008, dx), 0.2, 4);
+          l.scaleY = clamp(s0.sy * Math.pow(1.008, dy), 0.2, 4);
+        }
+      }
     },
     onClick:()=>{
       l.fitActive = false;
@@ -1151,10 +1235,7 @@ function renderMasterCtrl(){
       else { const ci=THICK_STEPS.findIndex(v=>v>=(l.thick||12)); l.thick=THICK_STEPS[(ci+1)%THICK_STEPS.length]; }
     },
     onReset:()=>{
-      l.fitActive = false;
-      if(isImg) l.scale = Math.min(W/l.natW, H/l.natH) * 0.85;
-      else if(isTxt) l.scale = 1;
-      else l.thick = 12;
+      l.lockRatio = !l.lockRatio;
     }
   };
 
@@ -1285,7 +1366,7 @@ function buildRow(type, slotsId, label){
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'slot-btn';
     btn.innerHTML = `<i class="led"></i><span>${label}${n + 1}</span>`;
-    btn.title = '짧게 누름: 선택 / 0.7초 길게 누름: 켜기·끄기';
+    btn.title = '짧게 누름: 선택 / 0.6초 길게 누름: 켜기·끄기';
     btn.setAttribute('aria-pressed', l.hide ? 'false' : 'true');
     let holdT = null, held = false;
     const clrHold = () => { if (holdT) { clearTimeout(holdT); holdT = null; } };
@@ -1298,7 +1379,7 @@ function buildRow(type, slotsId, label){
         l.hide = !l.hide;
         activeByType[type] = l.id; selId = l.id;
         renderAll(); scheduleSave();
-      }, 700);
+      }, 600);
     });
     ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, clrHold));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
