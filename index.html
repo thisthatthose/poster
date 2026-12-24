@@ -342,7 +342,10 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
 }
 .pick-btn:hover{border-color:var(--acc);background:linear-gradient(var(--keyh1),var(--keyh2))}
 .pick-btn:active{transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.22)}
-.pick-btn .ic{font-size:18px;line-height:1}
+.pick-btn .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ic-c);background:color-mix(in srgb,var(--ic-c) 14%,transparent);margin-bottom:3px}
+.pick-btn .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic-file{--ic-c:#4f6bff}
+.ic-album{--ic-c:#ec4899}
 .pick-btn .lbl{font-size:12px;font-weight:500;line-height:1.15}
 .pick-btn .hint{font-size:9.5px;color:var(--sub);line-height:1.15}
 .pick-cancel{
@@ -452,7 +455,7 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
 </head>
 <body>
 <header><div class="bar">
-  <h1>Daijou Poster <small style="font:400 10px var(--f-num);opacity:.55">v11</small></h1>
+  <h1>Daijou Poster <small style="font:400 10px var(--f-num);opacity:.55">v12</small></h1>
   <div class="out">
     <span class="out-lbl">출력</span>
     <span id="out-size">1080×1440</span>
@@ -520,12 +523,16 @@ canvas.eyedrop-cursor{cursor:crosshair !important}
     </div>
     <div class="pick-actions">
       <button type="button" class="pick-btn" id="pick-file">
-        <span class="ic">📁</span>
+        <span class="ic ic-file" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.500L13.5 3z"/><path d="M13.500 3v3.500a2 2 0 0 0 2 2H19"/><path d="M8.500 13h7M8.500 16.500h4.500"/></svg>
+        </span>
         <span class="lbl">파일</span>
         <span class="hint">PDF · 이미지</span>
       </button>
       <button type="button" class="pick-btn" id="pick-album">
-        <span class="ic">🖼</span>
+        <span class="ic ic-album" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="M4 18l5-5 3.500 3.500L16 13l4.500 4.500"/></svg>
+        </span>
         <span class="lbl">앨범</span>
         <span class="hint">사진 보관함</span>
       </button>
@@ -696,6 +703,8 @@ function updateCanvasSize(doRefit){
   const [a,b] = $('out-ratio').value.split(':').map(Number);
   const prevW = W, prevH = H;
   W = w; H = Math.round(w * (b / a));
+  const sameRatio = curSize.ratio === $('out-ratio').value;
+  curSize = { width: $('out-width').value, ratio: $('out-ratio').value };
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
   $('out-size').textContent = `${W}×${H}`;
@@ -703,6 +712,15 @@ function updateCanvasSize(doRefit){
   if (doRefit && (prevW !== W || prevH !== H) && layers.length) {
     const scaleFactor = Math.min(W / prevW, H / prevH);
     layers.forEach(l => {
+      // 해상도만 바꾸면 배치를 그대로 비례 확대·축소
+      if (sameRatio) {
+        const f = W / prevW;
+        l.x *= f; l.y *= f; l.scale *= f;
+        if (l.borderW) l.borderW = Math.round(l.borderW * f);
+        if (l.strokeW) l.strokeW = Math.round(l.strokeW * f);
+        if (l.type === 'shape') l.thick = Math.max(1, Math.round((l.thick || 12) * f));
+        return;
+      }
       if (l.type === 'image') {
         const mode = l.fitMode || 0;
         if (mode === 0) l.scale = Math.min(W / l.natW, H / l.natH) * 0.85;
@@ -710,6 +728,7 @@ function updateCanvasSize(doRefit){
         else l.scale = Math.min(W / l.natW, H / l.natH) * 0.5;
         l.x = W / 2; l.y = H / 2;
       } else if (l.type === 'shape') {
+        l.scale *= scaleFactor;
         l.x = W / 2; l.y = H / 2;
       } else if (l.type === 'text') {
         l.scale = +(l.scale * scaleFactor).toFixed(4);
@@ -720,11 +739,13 @@ function updateCanvasSize(doRefit){
   }
 }
 
-function snap(){ return JSON.stringify({ bgColor, selId, activeByType, layers: layers.map(l => ({ ...l })) }); }
+let curSize = { width: '1080', ratio: '3:4' };
+// 객체 복사만 해서 큰 이미지 데이터(dataUrl)가 기록마다 중복되지 않게 함
+function snap(){ return { bgColor, selId, size: { ...curSize }, activeByType: { ...activeByType }, layers: layers.map(l => ({ ...l })) }; }
 function pushUndo(){ undoS.push(snap()); if(undoS.length>50)undoS.shift(); redoS.length=0; updateHistBtns(); }
 function updateHistBtns(){ $('btn-undo').disabled = !undoS.length; $('btn-redo').disabled = !redoS.length; }
-function applySnap(s){
-  const d = JSON.parse(s);
+function applySnap(d){
+  $('out-width').value = d.size.width; $('out-ratio').value = d.size.ratio;
   bgColor = d.bgColor || 'transparent'; selId = d.selId; activeByType = d.activeByType || { image:null, shape:null, text:null }; layers = d.layers;
   renderAll();
 }
@@ -739,16 +760,17 @@ function addLayer(l){
   renderAll();
   scheduleSave();
 }
+const baseScale = () => W / 1080;
 function triggerAdd(type){
   if (type === 'image') openPickModal('add');
   else if (type === 'shape') addLayer({
     id:'l'+(uid++), type:'shape', shape:'rect',
-    color:'#14b8a6', hl:false, fill:false, thick:12, scale:1, rot:0, flipX:false, opacity:1,
+    color:'#14b8a6', hl:false, fill:false, thick:Math.max(1, Math.round(12 * baseScale())), scale:baseScale(), rot:0, flipX:false, opacity:1,
     x:W/2, y:H/2, hide:false
   });
   else if (type === 'text') addLayer({
     id:'l'+(uid++), type:'text', text:'포스터 제목',
-    font:'impact', color:'#ffffff', size:84, scale:1, rot:0, flipX:false, opacity:1,
+    font:'impact', color:'#ffffff', size:84, scale:baseScale(), rot:0, flipX:false, opacity:1,
     strokeW:0, strokeC:'#111827', x:W/2, y:H/2, hide:false
   });
 }
@@ -764,9 +786,11 @@ function readMediaFile(file, cb){
     r.onload = async (e) => {
       try {
         const typed = new Uint8Array(e.target.result);
-        const pdf = await pdfjsLib.getDocument({ data: typed }).promise;
+        const pdf = await pdfjsLib.getDocument({ data: typed, isEvalSupported: false }).promise;
         const page = await pdf.getPage(1);
-        const viewport = page.getViewport({ scale: 2.0 });
+        const base = page.getViewport({ scale: 1 });
+        // 큰 페이지는 긴 변 4096px 이내로 제한
+        const viewport = page.getViewport({ scale: Math.min(2, 4096 / Math.max(base.width, base.height)) });
         const off = document.createElement('canvas');
         off.width = viewport.width; off.height = viewport.height;
         await page.render({ canvasContext: off.getContext('2d'), viewport }).promise;
@@ -786,6 +810,7 @@ function readMediaFile(file, cb){
       const dataUrl = e.target.result;
       const img = new Image();
       img.onload = () => cb(dataUrl, img);
+      img.onerror = () => alert('이 이미지 형식은 열 수 없습니다: ' + file.name);
       img.src = dataUrl;
     };
     r.readAsDataURL(file);
@@ -816,6 +841,7 @@ function handleReplaceInputChange(){
     imgCache.set(target.id, img);
     target.dataUrl = dataUrl; target.natW = img.width; target.natH = img.height;
     target.scale = Math.min(W/img.width, H/img.height) * 0.85;
+    target.fitMode = 0; target.fitActive = false;
     renderAll(); scheduleSave();
   });
   this.value = '';
@@ -855,7 +881,7 @@ function getContrastColor(bg){
   return '#ffffff';
 }
 
-function draw(){
+function draw(showSel = true){
   ctx.clearRect(0, 0, W, H);
   if (bgColor && bgColor !== 'transparent') {
     ctx.fillStyle = bgColor;
@@ -871,7 +897,7 @@ function draw(){
     ctx.scale(l.flipX ? -sx : sx, sy);
     if (l.type === 'image') {
       let img = imgCache.get(l.id);
-      if (!img && l.dataUrl) {
+      if ((!img || img.src !== l.dataUrl) && l.dataUrl) {
         img = new Image(); img.onload = () => draw(); img.src = l.dataUrl; imgCache.set(l.id, img);
       }
       if (img && img.complete && img.naturalWidth) {
@@ -932,7 +958,7 @@ function draw(){
     }
 
     // 선택된 오브젝트(사진/도형/문구) 배경색 대비 헤어라인 테두리
-    if (l.id === selId) {
+    if (showSel && l.id === selId) {
       let bw = 0, bh = 0;
       if (l.type === 'image') {
         bw = (l.natW || 0) * (l.scale || 1);
@@ -950,8 +976,7 @@ function draw(){
         const f = FONTS.find(x => x.id === l.font) || FONTS[0];
         const px = l.size * l.scale;
         ctx.font = `${f.w} ${px}px ${f.fam}`;
-        const lines = (l.text || '').replace(//g,'').split('
-');
+        const lines = (l.text || '').replace(/\r/g,'').split('\n');
         bw = Math.max(20, ...lines.map(line => ctx.measureText(line || ' ').width)) + 16;
         bh = lines.length * px * 1.22 + 8;
       }
@@ -973,12 +998,18 @@ function draw(){
   });
 }
 
+function loadLayerFont(l){
+  const f = FONTS.find(x => x.id === l.font) || FONTS[0];
+  return document.fonts.load(`${f.w} 40px ${f.fam}`, l.text || ' ');
+}
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => draw());
+
 const KNOB_STEP_PX = 18;
 function syncAllKnobs(){
   document.querySelectorAll('#master-ctrl .knob').forEach(k => { if (k._sync) k._sync(); });
 }
 
-function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent, getActive, onDrag, onStep, onClick, onReset }){
+function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent, getActive, onDrag, onStep, onClick, onReset, noUndoOnReset }){
   const el = document.createElement('div');
   el.className = 'knob' + (enabled ? '' : ' disabled');
   el.title = enabled ? (title || `${label} (클릭: 단계 변경 / 드래그: 조절 / 0.6초 길게 누름: 초기화)`) : `${label} (현재 레이어에서 미사용)`;
@@ -1020,7 +1051,7 @@ function createKnob({ label, enabled, title, getVal, getText, getNorm, getAccent
         holdTimer = null;
         if (st && !st.moved && !st.resetDone) {
           st.resetDone = true;
-          pushUndo();
+          if (!noUndoOnReset) pushUndo();
           onReset();
           refresh();
           scheduleSave();
@@ -1128,6 +1159,7 @@ function renderMasterCtrl(){
   const isFitOn = () => !!(l && l.fitActive);
 
   const fitOn = () => {
+    l.scaleX = l.scaleY = 1;
     if (isImg) {
       l.scale = Math.max(W / l.natW, H / l.natH);
       l.x = W / 2; l.y = H / 2; l.fitMode = 1;
@@ -1138,7 +1170,7 @@ function renderMasterCtrl(){
       ctx.font = `${f.w} ${l.size}px ${f.fam}`;
       const maxW = Math.max(1, ...lines.map(line => ctx.measureText(line || ' ').width));
       ctx.restore();
-      l.scale = clamp((W * 0.94) / maxW, 0.3, 6);
+      l.scale = clamp((W * 0.94) / maxW, ...scaleRange(l));
       l.x = W / 2; l.fitMode = 1;
     } else if (isShp) {
       l.scale = Math.max(W, H) / 360;
@@ -1151,9 +1183,9 @@ function renderMasterCtrl(){
       l.scale = Math.min(W / l.natW, H / l.natH) * 0.85;
       l.x = W / 2; l.y = H / 2; l.fitMode = 0;
     } else if (isTxt) {
-      l.scale = 1; l.x = W / 2; l.fitMode = 0;
+      l.scale = baseScale(); l.x = W / 2; l.fitMode = 0;
     } else if (isShp) {
-      l.scale = 1; l.x = W / 2; l.y = H / 2;
+      l.scale = baseScale(); l.x = W / 2; l.y = H / 2;
     }
     l.fitActive = false;
   };
@@ -1180,8 +1212,9 @@ function renderMasterCtrl(){
       l.fitActive = false;
       l.fitMode = 0;
       if (isImg) { l.x=W/2; l.y=H/2; l.scale=Math.min(W/l.natW,H/l.natH)*0.85; }
-      else if (isTxt) { l.x=W/2; l.scale=1; }
-      else { l.x=W/2; l.y=H/2; l.scale=1; }
+      else if (isTxt) { l.x=W/2; l.scale=baseScale(); }
+      else { l.x=W/2; l.y=H/2; l.scale=baseScale(); }
+      l.scaleX = l.scaleY = 1;
     }
   };
 
@@ -1212,8 +1245,7 @@ function renderMasterCtrl(){
     getActive: ()=> !!(l && l.lockRatio),
     onDrag:(dy, s0, dx = 0)=>{
       l.fitActive = false;
-      const lo = isImg ? 0.1 : (isTxt ? 0.3 : 0.2);
-      const hi = isImg ? 4 : (isTxt ? 6 : 8);
+      const [lo, hi] = scaleRange(l);
       if (l.lockRatio) {
         const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
         l.scale = clamp(s0.s * Math.pow(1.01, delta), lo, hi);
@@ -1230,8 +1262,8 @@ function renderMasterCtrl(){
     },
     onClick:()=>{
       l.fitActive = false;
-      if(isImg) l.scale = clamp(l.scale >= 1.5 ? 0.5 : l.scale + 0.25, 0.1, 4);
-      else if(isTxt) l.scale = l.scale >= 1.8 ? 0.8 : +(l.scale + 0.25).toFixed(2);
+      if(isImg) l.scale = clamp(l.scale >= 1.5 ? 0.5 : l.scale + 0.25, ...scaleRange(l));
+      else if(isTxt) { const r = l.scale / baseScale(); l.scale = (r >= 1.8 ? 0.8 : r + 0.25) * baseScale(); }
       else { const ci=THICK_STEPS.findIndex(v=>v>=(l.thick||12)); l.thick=THICK_STEPS[(ci+1)%THICK_STEPS.length]; }
     },
     onReset:()=>{
@@ -1319,7 +1351,8 @@ function renderMasterCtrl(){
 
   const knobColor = {
     label:'색상', enabled: !!l && (isShp || isTxt),
-    title: '클릭: 색상 변경 / 위아래 드래그: 이동 / 0.7초 길게 누름: 스포이드',
+    title: '클릭: 색상 변경 / 위아래 드래그: 색상 이동 / 0.6초 길게 누름: 스포이드',
+    noUndoOnReset: true,
     getVal: ()=> Math.max(0, COLORS.indexOf(l?.color||'#ffffff')),
     getNorm: ()=> Math.max(0, COLORS.indexOf(l?.color||'#ffffff'))/Math.max(1,COLORS.length-1),
     getText: ()=> COLOR_NAMES[l?.color] || l?.color || '색상',
@@ -1400,7 +1433,9 @@ function buildRow(type, slotsId, label){
       const ta = document.createElement('textarea');
       ta.className = 'txt-in'; ta.rows = 1; ta.placeholder = '선택된 문구 내용 입력';
       ta.value = activeTxt.text;
-      ta.oninput = (e) => { activeTxt.text = e.target.value; draw(); scheduleSave(); };
+      let recorded = false;
+      ta.onblur = () => { recorded = false; };
+      ta.oninput = (e) => { if (!recorded) { pushUndo(); recorded = true; } activeTxt.text = e.target.value; draw(); scheduleSave(); };
       wrap.appendChild(ta);
     }
   }
@@ -1416,7 +1451,7 @@ function renderAll(){
   draw();
 }
 
-['out-width','out-ratio'].forEach(id => $(id).addEventListener('change', () => { updateCanvasSize(true); renderAll(); scheduleSave(); }));
+['out-width','out-ratio'].forEach(id => $(id).addEventListener('change', () => { pushUndo(); updateCanvasSize(true); renderAll(); scheduleSave(); }));
 $('btn-clear').onclick = () => {
   if (!confirm('모든 레이어를 초기화할까요?')) return;
   pushUndo(); layers = []; selId = null; activeByType = { image:null, shape:null, text:null }; bgColor = 'transparent'; imgCache.clear(); setEyedropMode(null); renderAll(); scheduleSave();
@@ -1431,9 +1466,10 @@ function canvasPos(cx, cy){
 const pointers = new Map();
 let pinch = null;
 function scaleRange(l){
-  if (l.type === 'image') return [0.1, 4];
-  if (l.type === 'text')  return [0.3, 6];
-  return [0.1, 8];
+  const lo = Math.min(1, baseScale()), hi = Math.max(1, baseScale());
+  if (l.type === 'image') return [0.1 * lo, 4 * hi];
+  if (l.type === 'text')  return [0.3 * lo, 6 * hi];
+  return [0.1 * lo, 8 * hi];
 }
 function pinchMetrics(){
   const [a, b] = Array.from(pointers.values());
@@ -1470,8 +1506,12 @@ canvas.addEventListener('pointerdown', e => {
     const p = canvasPos(e.clientX, e.clientY);
     const px = clamp(Math.floor(p.x), 0, W - 1);
     const py = clamp(Math.floor(p.y), 0, H - 1);
+    draw(false);
     const d = ctx.getImageData(px, py, 1, 1).data;
+    draw();
     const hex = d[3] === 0 ? 'transparent' : rgbToHex(d[0], d[1], d[2]);
+    // 빈 곳을 찍었을 때 도형·문구가 투명해지지 않도록 무시
+    if (hex === 'transparent' && eyedropTarget !== 'bg') return;
     applyPickedColor(eyedropTarget, hex);
     return;
   }
@@ -1529,8 +1569,9 @@ canvas.addEventListener('wheel', e => {
   draw();
 }, { passive: false });
 
-document.querySelectorAll('.js-save').forEach(b => b.onclick = () => {
-  draw();
+document.querySelectorAll('.js-save').forEach(b => b.onclick = async () => {
+  try { await Promise.all(layers.filter(l => l.type === 'text' && !l.hide).map(loadLayerFont)); } catch (_) {}
+  draw(false);
   canvas.toBlob(blob => {
     if (!blob) return;
     const u = URL.createObjectURL(blob);
@@ -1538,6 +1579,7 @@ document.querySelectorAll('.js-save').forEach(b => b.onclick = () => {
     a.href = u; a.download = `daijou-poster_${W}x${H}.png`; a.click();
     setTimeout(() => URL.revokeObjectURL(u), 1000);
   }, 'image/png');
+  draw();
 });
 
 let dbP = null, saveTimer = null;
