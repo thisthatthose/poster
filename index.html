@@ -130,7 +130,7 @@ main{
   touch-action:none;
 }
 #canvas{
-  display:block;max-width:100%;max-height:100%;
+  display:block;flex:none;
   cursor:grab;touch-action:none;
   border-radius:2px;
   background-color:var(--chk2);
@@ -399,8 +399,9 @@ main{
   }
   .mon{height:100%;min-height:0}
   .cbox{height:100%;width:100%}
-  canvas{max-width:100%;max-height:100%}
-  .side-panel{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .side-panel{position:sticky;top:var(--stage-sticky-top);height:calc(100dvh - var(--stage-sticky-top) - 24px);min-height:360px}
+  .controls-card{flex:none}
+  .console-card{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .toolbar{grid-template-columns:repeat(8,minmax(0,1fr))}
   .master-ctrl{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .knob{max-height:62px}
@@ -417,9 +418,7 @@ main{
   #out-ratio{width:88px;flex:0 1 88px}
 
   main{
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    grid-template-rows:minmax(0,4.75fr) minmax(0,5.25fr);
+    display:flex;flex-direction:column;
     gap:8px;
     width:calc(100% - 20px);
     max-width:min(1440px,calc(100vw - 20px));
@@ -434,20 +433,12 @@ main{
   .side-panel > .card{
     background:none;border:0;box-shadow:none;border-radius:0;
   }
-  .stage-mon{padding:0;min-height:0}
-  .mon{
-    height:auto;
-    min-height:0;
-    padding:10px;
-  }
-  .side-panel{
-    min-height:0;
-    overflow-y:auto;
-    overscroll-behavior:contain;
-    border-top:1px solid var(--line);
-    padding-top:8px;
-  }
-  .side-panel > .card{flex:none;padding:0}
+  .stage-mon{padding:0;flex:1 1 0;min-height:230px}
+  .mon{height:auto;min-height:0;padding:6px}
+  .side-panel{display:contents}
+  .side-panel > .card{padding:0}
+  .controls-card{flex:none;border-top:1px solid var(--line) !important;padding-top:8px !important}
+  .console-card{flex:0 1 auto;min-height:64px;max-height:28%;overflow-y:auto;overscroll-behavior:contain}
   .toolbar{
     grid-template-columns:repeat(8,minmax(0,1fr));
     gap:3px;padding:4px;
@@ -472,36 +463,71 @@ main{
     gap:6px;
   }
 }
+
+/* 콘텐츠 박스 30% 축소 */
+.console-card{gap:7px}
+.console-card .row-sec{flex:none;padding:6px 7px;gap:6px;border-left-width:3px;border-radius:8px}
+.console-card .slot-grid{grid-template-columns:repeat(auto-fill,minmax(45px,1fr));gap:4px}
+.console-card .add-slot-btn,.console-card .slot-btn{min-height:42px;max-height:52px;border-radius:8px}
+.console-card .add-slot-btn svg{width:18px;height:18px}
+.console-card .slot-btn{gap:6px;font-size:9px}
+.console-card .slot-btn .led{width:14px;height:4px;transform:translateY(-2px)}
+.console-card .slot-btn span{transform:translateY(1px)}
+.console-card .txt-in{min-height:30px;padding:4px 8px}
+
+.master-ctrl{min-height:56px}
+.mon{flex-direction:column;gap:4px}
+.cbox{flex:1;height:auto}
+.zoom-bar{position:absolute;top:8px;right:8px;z-index:11;height:32px;padding:0 10px 0 4px;display:flex;align-items:center;gap:6px;border-radius:999px;background:rgba(13,19,25,.82);border:1px solid #3a4658;box-shadow:0 3px 10px rgba(0,0,0,.4);color:#e6edf3;font:400 10px var(--f-num)}
+.z-knob{position:relative;width:24px;height:24px;border-radius:50%;cursor:ns-resize;touch-action:none;background:radial-gradient(circle at 35% 28%,var(--kf1) 0,var(--kf2) 55%,var(--kf3) 100%);border:1px solid var(--kfb)}
+.z-knob i{position:absolute;inset:0;transform:rotate(-49deg)}
+.z-knob i::after{content:"";position:absolute;left:50%;top:2px;width:2px;height:7px;margin-left:-1px;background:var(--acc);border-radius:1px}
+#z-val{min-width:34px}
+#z-hand{font-size:14px;line-height:1;color:#6b7687}
+#z-hand[aria-pressed="true"]{color:#6df5cf;border-color:#5eead4}
+.eyedrop-badge{right:auto;left:10px}
+.bg-btn i{border-radius:3px !important;width:12px !important;height:12px !important;background:conic-gradient(#cbd5e1 25%,#fff 0 50%,#cbd5e1 0 75%,#fff 0) 0 0/6px 6px;box-shadow:0 0 0 1px #8c96a4 !important}
+.bg-btn[aria-pressed="true"]{border-color:#5eead4}
+@media (max-width:479px){.snap-btn{min-width:26px;height:26px;padding:0 4px}.out{gap:3px}}
+.out #out-ratio,.out #out-width{appearance:none;-webkit-appearance:none;flex:none;height:26px;font-size:11px;padding:0 14px 0 6px;background:linear-gradient(45deg,transparent 50%,#b4bfcd 50%) right 8px center/4px 4px no-repeat,linear-gradient(135deg,#b4bfcd 50%,transparent 50%) right 4px center/4px 4px no-repeat,linear-gradient(#26303c,#1a222c)}
+.out #out-ratio{width:60px}
+.out #out-width{width:52px}
 </style>
 </head>
 <body>
 <header><div class="bar">
-  <h1>Daijou Poster <small style="font:400 10px var(--f-num);opacity:.55">v16</small></h1>
+  <h1>Daijou Poster <small style="font:400 10px var(--f-num);opacity:.55">v19</small></h1>
   <div class="out">
     <span class="out-lbl">출력</span>
     <button type="button" class="snap-btn" id="btn-snap" aria-pressed="true" aria-label="스냅" title="스냅 켜기·끄기"><i></i><span class="snap-lbl">SNAP</span></button>
+    <button type="button" class="snap-btn bg-btn" id="btn-bg" aria-label="배경색" title="배경색: 누르면 스포이드 / 0.6초 누르면 투명"><i></i></button>
     <button type="button" class="snap-btn sel-btn" id="btn-touch" aria-pressed="false" aria-label="터치 선택" title="꺼짐: 현재 선택 오브젝트 이동 / 켜짐: 터치한 오브젝트 선택"><i></i><span class="snap-lbl">TOUCH</span></button>
     <div class="out-sel-group">
       <select id="out-ratio" aria-label="포스터 비율">
-        <option value="3:4" selected>3:4 (기본)</option>
-        <option value="6:8">6:8 (리플릿)</option>
-        <option value="9:16">9:16 (스토리)</option>
-        <option value="19.5:9">19.5:9 (갤럭시)</option>
-        <option value="1:1">1:1 (정사각)</option>
+        <option value="3:4" selected>3:4</option>
+        <option value="6:8">6:8</option>
+        <option value="9:16">9:16</option>
+        <option value="19.5:9">19.5:9</option>
+        <option value="1:1">1:1</option>
       </select>
       <select id="out-width" aria-label="출력 너비">
-        <option value="180">180px</option>
-        <option value="720">720px</option>
-        <option value="1080" selected>1080px</option>
-        <option value="1440">1440px</option>
+        <option value="180">180</option>
+        <option value="720">720</option>
+        <option value="1080" selected>1080</option>
+        <option value="1440">1440</option>
       </select>
     </div>
+    <button type="button" class="snap-btn" id="z-hand" aria-pressed="false" aria-label="화면 이동" title="꺼짐: 화면 고정 / 켜짐: 끌어서 화면 이동">✥</button>
   </div>
 </div></header>
 
 <main>
   <section class="card stage-mon">
     <div class="mon">
+      <div class="zoom-bar">
+        <div class="z-knob" id="z-knob" role="slider" aria-label="화면 확대" title="끌어서 확대·축소 / 누르면 화면 맞춤"><i></i></div>
+        <span id="z-val">100%</span>
+      </div>
       <button type="button" class="eyedrop-badge" id="eyedrop-badge" title="스포이드 모드 종료">💧 스포이드 모드 (클릭으로 취소)</button>
       <div class="cbox" id="cbox"><canvas id="canvas"></canvas><div class="gl" id="gl"></div></div>
     </div>
@@ -701,17 +727,48 @@ function applyPickedColor(target, hex){
   scheduleSave();
 }
 
+let zoom = 1, pan = { x: 0, y: 0 }, handOn = false, panning = null;
+const ZOOM_MIN = 0.5, ZOOM_MAX = 4;
+function setZoom(z){
+  zoom = clamp(z, ZOOM_MIN, ZOOM_MAX);
+  if (Math.abs(zoom - 1) < 0.04) zoom = 1;
+  const n = Math.log(zoom / ZOOM_MIN) / Math.log(ZOOM_MAX / ZOOM_MIN);
+  $('z-knob').firstElementChild.style.transform = `rotate(${-135 + n * 270}deg)`;
+  $('z-knob').setAttribute('aria-valuenow', Math.round(zoom * 100));
+  $('z-val').textContent = `${Math.round(zoom * 100)}%`;
+  fitCanvasDisplay();
+}
+(function initZoom(){
+  const k = $('z-knob');
+  let st = null;
+  k.addEventListener('pointerdown', (e) => {
+    k.setPointerCapture(e.pointerId);
+    st = { x: e.clientX, y: e.clientY, z: zoom, moved: false };
+  });
+  k.addEventListener('pointermove', (e) => {
+    if (!st) return;
+    const d = (e.clientX - st.x) + (st.y - e.clientY);
+    if (!st.moved && Math.abs(d) <= 4) return;
+    st.moved = true; setZoom(st.z * Math.pow(1.012, d));
+  });
+  k.addEventListener('pointerup', () => { if (st && !st.moved) { pan = { x: 0, y: 0 }; setZoom(1); } st = null; });
+  k.addEventListener('pointercancel', () => { st = null; });
+  $('z-hand').onclick = () => { handOn = !handOn; $('z-hand').setAttribute('aria-pressed', handOn ? 'true' : 'false'); };
+})();
 function fitCanvasDisplay(){
   const box = $('cbox');
   if (!box || !W || !H) return;
   const bw = box.clientWidth - 22;   // 눈금자 영역 + 여백
   const bh = box.clientHeight - 22;
   if (bw <= 0 || bh <= 0) return;
-  const scale = Math.min(bw / W, bh / H);
+  const scale = Math.min(bw / W, bh / H) * zoom;
   const dw = Math.max(1, Math.floor(W * scale));
   const dh = Math.max(1, Math.floor(H * scale));
   canvas.style.width = `${dw}px`;
   canvas.style.height = `${dh}px`;
+  if (zoom <= 1) pan = { x: 0, y: 0 };
+  pan.x = clamp(pan.x, -dw / 2, dw / 2); pan.y = clamp(pan.y, -dh / 2, dh / 2);
+  canvas.style.transform = `translate(${pan.x}px,${pan.y}px)`;
   renderOverlay();
 }
 (function observeDisplayBox(){
@@ -885,15 +942,16 @@ $('replace-file-in').onchange = handleReplaceInputChange;
 $('replace-album-in').onchange = handleReplaceInputChange;
 
 function drawShapePath(l, sz){
+  const w = sz * (l.scaleX ?? 1), h = sz * (l.scaleY ?? 1);
   ctx.beginPath();
   if (l.shape === 'line') {
-    ctx.moveTo(-sz * 0.6, 0); ctx.lineTo(sz * 0.6, 0);
+    ctx.moveTo(-w * 0.6, 0); ctx.lineTo(w * 0.6, 0);
   } else if (l.shape === 'tri') {
-    ctx.moveTo(0, -sz/2); ctx.lineTo(sz/2, sz/2); ctx.lineTo(-sz/2, sz/2); ctx.closePath();
+    ctx.moveTo(0, -h/2); ctx.lineTo(w/2, h/2); ctx.lineTo(-w/2, h/2); ctx.closePath();
   } else if (l.shape === 'rect') {
-    ctx.rect(-sz/2, -sz/2, sz, sz);
+    ctx.rect(-w/2, -h/2, w, h);
   } else if (l.shape === 'circle') {
-    ctx.arc(0, 0, sz/2, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, w/2, h/2, 0, 0, Math.PI * 2);
   }
 }
 
@@ -921,8 +979,8 @@ function layerSize(l){
     h = (l.natH || 0) * (l.scale || 1);
   } else if (l.type === 'shape') {
     const sz = 360 * (l.scale || 1);
-    if (l.shape === 'line') { w = sz * 1.2; h = Math.max(24, (l.thick || 12) * 1.4); }
-    else { w = sz; h = sz; }
+    if (l.shape === 'line') { w = sz * 1.2 * (l.scaleX ?? 1); h = Math.max(24, (l.thick || 12) * 1.4); }
+    else { w = sz * (l.scaleX ?? 1); h = sz * (l.scaleY ?? 1); }
   } else if (l.type === 'text') {
     const f = FONTS.find(x => x.id === l.font) || FONTS[0];
     const px = l.size * l.scale;
@@ -935,10 +993,12 @@ function layerSize(l){
   }
   return { w, h };
 }
+// layerSize 바깥에서 추가로 곱할 늘림 값 (도형은 이미 포함)
+const stretch = (l) => l.type === 'shape' ? { x: 1, y: 1 } : { x: l.scaleX ?? 1, y: l.scaleY ?? 1 };
 // 회전·늘림까지 반영한 외곽 사각형의 절반 크기
 function halfBox(l){
   const s = layerSize(l), r = (l.rot || 0) * Math.PI / 180;
-  const w = s.w * (l.scaleX ?? 1), h = s.h * (l.scaleY ?? 1);
+  const k = stretch(l), w = s.w * k.x, h = s.h * k.y;
   const c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r));
   return { x: (w * c + h * n) / 2, y: (w * n + h * c) / 2 };
 }
@@ -956,7 +1016,8 @@ function draw(showSel = true){
     ctx.translate(l.x, l.y);
     ctx.rotate((l.rot || 0) * Math.PI / 180);
     const sx = l.scaleX ?? 1, sy = l.scaleY ?? 1;
-    ctx.scale(l.flipX ? -sx : sx, l.flipY ? -sy : sy);
+    // 도형은 좌표로 크기를 반영해 선굵기가 늘어나지 않게 함
+    if (l.type !== 'shape') ctx.scale(l.flipX ? -sx : sx, l.flipY ? -sy : sy);
     if (l.type === 'image') {
       let img = imgCache.get(l.id);
       if ((!img || img.src !== l.dataUrl) && l.dataUrl) {
@@ -1025,7 +1086,7 @@ function draw(showSel = true){
       const { w: bw, h: bh } = layerSize(l);
       if (bw > 0 && bh > 0) {
         const contrast = getContrastColor(bgColor);
-        const avgScale = Math.max(0.2, (sx + sy) / 2);
+        const avgScale = l.type === 'shape' ? 1 : Math.max(0.2, (sx + sy) / 2);
         const hairW = Math.max(1, 1.5 / avgScale);
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
@@ -1191,6 +1252,28 @@ function renderLayerInline(){
   };
 }
 
+function syncBgBtn(){
+  const dot = $('btn-bg').firstElementChild, none = !bgColor || bgColor === 'transparent';
+  dot.style.background = none ? '' : bgColor;
+  $('btn-bg').setAttribute('aria-pressed', eyedropTarget === 'bg' ? 'true' : 'false');
+}
+(function initBgBtn(){
+  const btn = $('btn-bg');
+  let t = null, held = false;
+  const stop = () => clearTimeout(t);
+  btn.addEventListener('pointerdown', () => {
+    held = false; stop();
+    t = setTimeout(() => {
+      held = true;
+      if (bgColor === 'transparent') return;
+      pushUndo(); bgColor = 'transparent'; setEyedropMode(null); renderAll(); scheduleSave();
+    }, 600);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.onclick = () => { if (held) { held = false; return; } startEyedrop('bg'); };
+})();
+
 function renderMasterCtrl(){
   const bar = $('master-ctrl');
   bar.innerHTML = '';
@@ -1235,15 +1318,7 @@ function renderMasterCtrl(){
     l.fitActive = false;
   };
 
-  // 컨트롤박스 맨 좌측: 배경색 (클릭 시 스포이드 모드)
-  const bgBtn = document.createElement('button');
-  bgBtn.type = 'button';
-  bgBtn.className = 'knob' + (eyedropTarget === 'bg' ? ' is-on' : '');
-  const swStyle = bgColor !== 'transparent' ? `style="background:${bgColor};background-image:none"` : '';
-  bgBtn.innerHTML = `<span class="knob-lbl">배경색</span><span class="bg-swatch" ${swStyle}></span>`;
-  bgBtn.title = '클릭: 스포이드로 배경색 지정';
-  bgBtn.onclick = () => startEyedrop('bg');
-  bar.appendChild(bgBtn);
+  syncBgBtn();
 
   const knobFit = {
     label:'FIT', enabled: !!l,
@@ -1275,13 +1350,12 @@ function renderMasterCtrl(){
       const avg = l.scale * (((l.scaleX ?? 1) + (l.scaleY ?? 1)) / 2);
       if(isImg) return Math.log(clamp(avg,0.1,4)/0.1)/Math.log(4/0.1);
       if(isTxt) return Math.log(clamp(avg,0.3,6)/0.3)/Math.log(6/0.3);
-      return ((l.thick||12)-2)/94;
+      return Math.log(clamp(avg,0.1,8)/0.1)/Math.log(8/0.1);
     },
     getText: ()=> {
       if(!l) return '-';
       const locked = !!l.lockRatio;
       const prefix = locked ? '🔒' : '';
-      if (isShp) return `${prefix}${l.thick||12}px`;
       const sx = Math.round((l.scaleX ?? 1) * 100);
       const sy = Math.round((l.scaleY ?? 1) * 100);
       if (sx !== sy && !locked) return `${sx}×${sy}`;
@@ -1295,22 +1369,17 @@ function renderMasterCtrl(){
       if (l.lockRatio) {
         const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
         l.scale = clamp(s0.s * Math.pow(1.01, delta), lo, hi);
-        if (isShp) l.thick = Math.round(clamp(s0.t + delta * 0.4, 2, 96));
       } else {
-        if (isShp) {
-          l.scaleX = clamp(s0.sx * Math.pow(1.008, dx), 0.2, 4);
-          l.scaleY = clamp(s0.sy * Math.pow(1.008, dy), 0.2, 4);
-        } else {
-          l.scaleX = clamp(s0.sx * Math.pow(1.008, dx), 0.2, 4);
-          l.scaleY = clamp(s0.sy * Math.pow(1.008, dy), 0.2, 4);
-        }
+        const [a, b] = isShp ? [0.05, 8] : [0.2, 4];
+        l.scaleX = clamp(s0.sx * Math.pow(1.008, dx), a, b);
+        l.scaleY = clamp(s0.sy * Math.pow(1.008, dy), a, b);
       }
     },
     onClick:()=>{
       l.fitActive = false;
       if(isImg) l.scale = clamp(l.scale >= 1.5 ? 0.5 : l.scale + 0.25, ...scaleRange(l));
       else if(isTxt) { const r = l.scale / baseScale(); l.scale = (r >= 1.8 ? 0.8 : r + 0.25) * baseScale(); }
-      else { const ci=THICK_STEPS.findIndex(v=>v>=(l.thick||12)); l.thick=THICK_STEPS[(ci+1)%THICK_STEPS.length]; }
+      else { const r = l.scale / baseScale(); l.scale = (r >= 1.5 ? 0.5 : r + 0.25) * baseScale(); }
     },
     onReset:()=>{
       l.lockRatio = !l.lockRatio;
@@ -1328,6 +1397,16 @@ function renderMasterCtrl(){
   };
 
   const rotIndex = () => ROT_STEPS.reduce((b, v, i) => Math.abs(v - (l?.rot || 0)) < Math.abs(ROT_STEPS[b] - (l?.rot || 0)) ? i : b, 0);
+  const knobThick = {
+    label:'선', enabled: !!l && isShp,
+    getVal: ()=> l?.thick || 12,
+    getNorm: ()=> ((l?.thick || 12) - 1) / 95,
+    getText: ()=> `${l?.thick || 12}px`,
+    onDrag: (dy,s0)=> { l.thick = Math.round(clamp(s0 + dy * 0.4, 1, 96)); },
+    onClick: ()=> { l.thick = THICK_STEPS.find(v => v > (l.thick || 12)) ?? THICK_STEPS[0]; },
+    onReset: ()=> { l.thick = Math.max(1, Math.round(12 * baseScale())); }
+  };
+
   const knobRot = {
     label:'회전', enabled: !!l,
     getVal: ()=> l?.rot||0,
@@ -1421,7 +1500,7 @@ function renderMasterCtrl(){
 
   let specs;
   if (isShp) {
-    specs = [knobFit, knobSize, knobShape, knobColor, knobHl, knobRot, knobFill];
+    specs = [knobFit, knobSize, knobShape, knobColor, knobHl, knobRot, knobThick];
   } else if (isTxt) {
     specs = [knobFit, knobSize, knobFont, knobColor, knobBorder, knobRot];
   } else {
@@ -1610,11 +1689,11 @@ function renderOverlay(){
   if (typeof gl === 'undefined' || !canvas.style.width) return;
   const f = canvasFrame();
   if (f.w <= 0) return;
-  const top = f.y - RULER - 3, left = f.x - RULER - 3;
+  const top = Math.max(9, f.y - RULER - 3), left = Math.max(9, f.x - RULER - 3);
   place(rulerTop, f.x, top, f.w, RULER);
   place(rulerLeft, left, f.y, RULER, f.h);
-  place(hitTop, f.x, f.y - 18, f.w, 18);
-  place(hitLeft, f.x - 18, f.y, 18, f.h);
+  place(hitTop, f.x, top - 6, f.w, 18);
+  place(hitLeft, left - 6, f.y, 18, f.h);
   const sel = layers.find(l => l.id === selId && !l.hide);
   const key = [f.w, f.h, W, H, sel ? [sel.x, sel.y, halfBox(sel).x, halfBox(sel).y] : ''].join();
   if (key !== rulerKey) { rulerKey = key; drawRuler(rulerTop, true, f.w); drawRuler(rulerLeft, false, f.h); }
@@ -1635,10 +1714,10 @@ function renderOverlay(){
       const { line, tri } = list[i];
       if (axis === 'v') {
         const x = Math.round(f.x + v * f.w);
-        place(line, x, f.y, null, f.h); place(tri, x - 14, f.y - 28 - 3);
+        place(line, x, f.y, null, f.h); place(tri, x - 14, top + RULER - 28);
       } else {
         const y = Math.round(f.y + v * f.h);
-        place(line, f.x, y, f.w); place(tri, f.x - 28 - 3, y - 14);
+        place(line, f.x, y, f.w); place(tri, left + RULER - 28, y - 14);
       }
       const locked = !!guides[axis + 'l'][i];
       line.classList.toggle('locked', locked); tri.classList.toggle('locked', locked);
@@ -1734,7 +1813,7 @@ function hitLayer(p){
     const a = -(l.rot || 0) * Math.PI / 180, dx = p.x - l.x, dy = p.y - l.y;
     const x = Math.abs(dx * Math.cos(a) - dy * Math.sin(a)), y = Math.abs(dx * Math.sin(a) + dy * Math.cos(a));
     const s = layerSize(l);
-    const hw = Math.max(pad, s.w * (l.scaleX ?? 1) / 2), hh = Math.max(pad, s.h * (l.scaleY ?? 1) / 2);
+    const k = stretch(l), hw = Math.max(pad, s.w * k.x / 2), hh = Math.max(pad, s.h * k.y / 2);
     if (x > hw + pad / 2 || y > hh + pad / 2) return false;
     if (strict && l.type === 'shape' && !l.fill && !l.hl && l.shape !== 'line') return x > hw - pad || y > hh - pad;
     return true;
@@ -1799,10 +1878,15 @@ canvas.addEventListener('pointerdown', e => {
   }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   canvas.setPointerCapture(e.pointerId);
+  const startPan = () => { panning = { id: e.pointerId, x: e.clientX - pan.x, y: e.clientY - pan.y }; };
+  if (handOn) { if (pointers.size === 1) startPan(); return; }
   let l = getActiveLayer();
   if (pointers.size === 2) { if (l && !l.hide) startPinch(l); return; }
   if (pointers.size > 2) return;
-  if (touchSel) l = hitLayer(canvasPos(e.clientX, e.clientY));
+  if (touchSel) {
+    l = hitLayer(canvasPos(e.clientX, e.clientY));
+    if (!l && zoom > 1) { startPan(); return; }   // 확대 상태의 빈 곳은 화면 이동
+  }
   if (!l || l.hide) return;
   selId = l.id; activeByType[l.type] = l.id;
   const p = canvasPos(e.clientX, e.clientY);
@@ -1811,6 +1895,11 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (panning && panning.id === e.pointerId) {
+    pan = { x: e.clientX - panning.x, y: e.clientY - panning.y };
+    fitCanvasDisplay();
+    return;
+  }
   if (pinch && pointers.size >= 2) {
     if (!pinch.pushed) { pinch.pushed = true; pushUndo(); }
     const m = pinchMetrics();
@@ -1835,6 +1924,7 @@ canvas.addEventListener('pointermove', e => {
 });
 function endPointer(e){
   pointers.delete(e.pointerId);
+  if (panning && panning.id === e.pointerId) panning = null;
   smart = { x: null, y: null }; renderOverlay();
   if (pinch) { endPinchIfNeeded(); return; }
   if (dragging && pointers.size === 0) { dragging = null; scheduleSave(); }
